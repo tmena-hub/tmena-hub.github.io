@@ -414,12 +414,12 @@ function links(x){const L=[];const add=(u,l)=>{const s=safeUrl(u);if(s)L.push(`<
 const catSpan=c=>`<span><span class="dot" style="background:${catCol(c)}"></span> ${esc(c||'No category')}</span>`;
 const titleLine=x=>`<div class="rt">${x.urgent&&x.status!=='Published'?'<span class="ub">Urgent</span>':''}<span class="tt">${esc(x.title||'Untitled')}</span></div>`;
 function artRow(a,showPerson,showDay){
-  const late=isLate(a),planned=a.postId&&items.has(a.postId),wk=showDay!==undefined,ad=a.addedAt?new Date(a.addedAt):null;
+  const late=isLate(a),planned=a.postId&&items.has(a.postId),wk=showDay!==undefined,pdt=a.publishDate||'';
   const meta=[showPerson?`<span class="who">Requested by ${esc(a.requestedBy||'no one yet')}</span>`:'',catSpan(a.category),a.author?`<span>Author: ${esc(a.author)}</span>`:'',a.draftedBy?`<span>Drafted by ${esc(a.draftedBy)}</span>`:'',
-    a.publishDate?`<span${late?' class="late"':''}>Publish ${esc(dShort(a.publishDate))}${late?', overdue':''}</span>`:'',
-    wk?'':`<span>Added ${esc(a.addedAt?dShort(ymd(new Date(a.addedAt))):'today')}</span>`,
+    wk?(late?'<span class="late">Overdue</span>':''):a.publishDate?`<span${late?' class="late"':''}>Publish ${esc(dShort(a.publishDate))}${late?', overdue':''}</span>`:'',
+    `<span>Added ${esc(a.addedAt?dShort(ymd(new Date(a.addedAt))):'today')}</span>`,
     a.wantsCarousel?`<span>${planned?'Carousel planned':'Carousel'}</span>`:'',links(a)].join('');
-  const dcol=wk?`<div class="rd"><b class="${showDay?'':'hide'}">${ad?esc(ymd(ad).slice(0,7)===selMonth?ad.toLocaleDateString(undefined,{weekday:'short'})+' '+ad.getDate():dShort(ymd(ad))):'—'}</b></div>`:'';
+  const dcol=wk?`<div class="rd"><b class="${showDay?'':'hide'}">${pdt?esc(pdt.slice(0,7)===selMonth?pd(pdt).toLocaleDateString(undefined,{weekday:'short'})+' '+pd(pdt).getDate():dShort(pdt)):'No date'}</b></div>`:'';
   return `<div class="r c ${wk?'d':''} ${wk&&showDay?'nd':''} ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-id="${esc(a.id)}" tabindex="0">${dcol}<div><div class="rt">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}<a class="tt" href="#articles" data-edit="${esc(a.id)}">${esc(a.title||'Untitled')}</a></div><div class="rs">${meta}</div></div><div class="ra">${flagBtn(a)}${stSel(a)}</div></div>`;
 }
 function postRow(p,showDay){
@@ -527,15 +527,15 @@ R.articles={
   const chips=`<div class="chips" role="group" aria-label="Stage">${counts.map(([st,n])=>`<button type="button" data-ast="${esc(st)}" aria-pressed="${ui.ast===st}" style="display:inline-flex;align-items:center;gap:7px">${st==='All'?'':`<i class="sdot" data-st="${esc(st)}"></i>`}${esc(st==='All'?'All stages':st)}<span>${n}</span></button>`).join('')}</div>`;
   const F=ui.ast==='All'?L:L.filter(a=>stOf(a)===ui.ast);
   if(!F.length)return chips+'<p class="none">No articles match. Try another stage, or add a new article.</p>';
-  const dayOf=a=>a.addedAt?ymd(new Date(a.addedAt)):'';
-  const srt=(a,b)=>(a.addedAt||0)-(b.addedAt||0);
+  const dayOf=a=>a.publishDate||'';
+  const srt=(a,b)=>(dayOf(a)||'9999').localeCompare(dayOf(b)||'9999')||(a.addedAt||0)-(b.addedAt||0);
   const isU=a=>a.urgent&&a.status!=='Published';
   const U=F.filter(isU).sort(srt),rest=F.filter(a=>!isU(a));
   const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),sp=cp===null;
   const rows=l=>{let last='';return l.map(a=>{const d=dayOf(a),show=d!==last;last=d;return artRow(a,sp,show)}).join('')};
   const grp=(key,title,l,def,cls='')=>{if(!l.length)return '';const lim=ui.more.has(key)?l.length:40;return `<details class="wk ${cls}" data-fold="${esc(key)}" ${foldOpen(key,def)?'open':''}><summary><h3>${title}</h3><span class="n">${l.length} ${l.length===1?'article':'articles'}</span></summary>${rows(l.slice(0,lim))}${l.length>lim?`<button type="button" class="link more" data-more="${esc(key)}">Show all ${l.length}</button>`:''}</details>`};
   let out=grp('au','Urgent, needs attention',U,true,'urgent');
-  out+=grp('aearly:'+selMonth,'Added in earlier months',rest.filter(a=>dayOf(a)<first).sort(srt),true);
+  out+=grp('aearly:'+selMonth,'From earlier months',rest.filter(a=>dayOf(a)&&dayOf(a)<first).sort(srt),true);
   let n=1;
   for(let w=wkStart(first);w<nextM;w=addD(w,7),n++){
     const from=w<first?first:w,end=addD(w,7),to=end>nextM?nextM:end;
@@ -544,7 +544,8 @@ R.articles={
     const title=`Week ${n} <span class="mute" style="font-weight:500">· ${pd(from).getDate()}–${pd(addD(to,-1)).getDate()} ${esc(mShort(selMonth))}</span>${cur?' <span class="pill" style="margin-inline-start:6px">This week</span>':''}`;
     out+=l.length?grp('aw:'+from,title,l,!past||l.some(a=>a.status!=='Published')):`<details class="wk nopost" open><summary><h3>${title}</h3><span class="n">No articles</span></summary></details>`;
   }
-  out+=grp('alate:'+selMonth,'Added in later months',rest.filter(a=>dayOf(a)>=nextM).sort(srt),false);
+  out+=grp('alate:'+selMonth,'Later months',rest.filter(a=>dayOf(a)>=nextM).sort(srt),false);
+  out+=grp('anodate','No publish date yet',rest.filter(a=>!dayOf(a)).sort(srt),true);
   return chips+out;
  }
 };
