@@ -168,6 +168,7 @@ dialog fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}dialog legend{f
 .steps{display:flex;flex-wrap:wrap;gap:6px}.steps label{display:block;font-weight:500}.steps input{position:absolute;opacity:0;width:1px;height:1px}
 .steps span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;cursor:pointer}
 .steps input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}.steps input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.llr{display:flex;gap:8px;margin-bottom:6px}.llr input{flex:1}.llx{width:44px;padding:0;font-size:20px;line-height:1;color:var(--mute)}
 .created{font-size:14px;color:var(--mute);background:var(--soft);border-radius:8px;padding:8px 12px}
 dialog .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:6px}dialog .foot .l{margin-inline-end:auto}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:30;max-width:calc(100% - 32px);box-shadow:0 10px 30px -12px rgb(0 0 0/.4)}
@@ -217,7 +218,7 @@ const mLabel=m=>pd(m+'-01').toLocaleDateString(undefined,{month:'long',year:'num
 const mShort=m=>pd(m+'-01').toLocaleDateString(undefined,{month:'short'});
 const monthOf=x=>{const m=((x.kind==='post'?x.date:x.publishDate)||(x.addedAt?ymd(new Date(x.addedAt)):today())).slice(0,7);return m<START?START:m};
 const isOpen=x=>x.status!=='Published';
-const norm=x=>{if(x.kind==='article'&&!x.requestedBy&&x.assignedTo)x.requestedBy=x.assignedTo;if(LEGACY[x.status])x.status=LEGACY[x.status];if(x.kind==='post'&&!x.canvaLink&&x.assetLink)x.canvaLink=x.assetLink;if(!x.month)x.month=monthOf(x);if(typeof x.open!=='boolean')x.open=isOpen(x);return x};
+const norm=x=>{if(!Array.isArray(x.liveLinks))x.liveLinks=x.liveLinks?[String(x.liveLinks)]:[];if(x.kind==='article'&&!x.requestedBy&&x.assignedTo)x.requestedBy=x.assignedTo;if(LEGACY[x.status])x.status=LEGACY[x.status];if(x.kind==='post'&&!x.canvaLink&&x.assetLink)x.canvaLink=x.assetLink;if(!x.month)x.month=monthOf(x);if(typeof x.open!=='boolean')x.open=isOpen(x);return x};
 const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dueOf=x=>x.kind==='post'?x.date:x.publishDate;
 const isLate=x=>{const d=dueOf(x);return !!d&&d<today()&&x.status!=='Published'};
@@ -407,7 +408,8 @@ function monthPicker(){
 const FLAG=`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 function stSel(x){const L=stList(x),v=L.includes(x.status)?x.status:L[0];return `<select class="st" data-stid="${esc(x.id)}" data-st="${esc(v)}" aria-label="Stage of ${esc(x.title||'item')}">${L.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('')}</select>`}
 const flagBtn=x=>`<button type="button" class="flag" data-flag="${esc(x.id)}" aria-pressed="${!!x.urgent}" aria-label="${x.urgent?'Remove urgent':'Mark urgent'}" title="${x.urgent?'Remove urgent':'Mark as urgent'}">${FLAG}</button>`;
-function links(x){const L=[];const add=(u,l)=>{const s=safeUrl(u);if(s)L.push(`<a href="${esc(s)}" target="_blank" rel="noopener">${l}</a>`)};if(x.kind==='post')add(x.canvaLink,'Canva draft');else{add(x.rawLink,'Raw material');add(x.wpLink,'WordPress')}return L.join('')}
+function links(x){const L=[];const add=(u,l)=>{const s=safeUrl(u);if(s)L.push(`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(l)}</a>`)};if(x.kind==='post')add(x.canvaLink,'Canva draft');else{add(x.rawLink,'Raw material');add(x.wpLink,'WordPress')}
+  (x.liveLinks||[]).forEach(u=>{let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch{}add(u,h?'Live: '+h:'Live link')});return L.join('')}
 const catSpan=c=>`<span><span class="dot" style="background:${catCol(c)}"></span> ${esc(c||'No category')}</span>`;
 const titleLine=x=>`<div class="rt">${x.urgent&&x.status!=='Published'?'<span class="ub">Urgent</span>':''}<span class="tt">${esc(x.title||'Untitled')}</span></div>`;
 function artRow(a,showPerson){
@@ -507,7 +509,7 @@ R.articles={
   bindSeg(v,'av',x=>ui.aview=x);
   $('#aq').addEventListener('input',e=>{ui.aq=e.target.value;render()});
   $('#acat').addEventListener('change',e=>{ui.acat=e.target.value;render()});
-  $('#acopy').addEventListener('click',()=>{const cp=curPerson();copyTable(arts().filter(a=>cp===null||(a.requestedBy||'')===cp),[['Title','title'],['Requested by','requestedBy'],['Drafted by','draftedBy'],['Author','author'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Created','addedAt'],['Publish date','publishDate'],['Raw material link','rawLink'],['Carousel?','wantsCarousel'],['Caption','caption'],['WordPress link','wpLink'],['Added by','addedBy']])});
+  $('#acopy').addEventListener('click',()=>{const cp=curPerson();copyTable(arts().filter(a=>cp===null||(a.requestedBy||'')===cp),[['Title','title'],['Requested by','requestedBy'],['Drafted by','draftedBy'],['Author','author'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Created','addedAt'],['Publish date','publishDate'],['Raw material link','rawLink'],['Carousel?','wantsCarousel'],['Caption','caption'],['WordPress link','wpLink'],['Live links','liveLinks'],['Added by','addedBy']])});
  },
  body(){
   if(!scope().length)return emptyState();
@@ -528,7 +530,7 @@ R.instagram={
  bind(v){
   bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'pf',x=>ui.pfmt=x);
   $('#pq').addEventListener('input',e=>{ui.pq=e.target.value;render()});
-  $('#pcopy').addEventListener('click',()=>copyTable(posts().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),[['Date','date'],['Time','time'],['Format','format'],['Title','title'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Canva draft','canvaLink'],['Caption','caption'],['Added by','addedBy'],['Created','addedAt']]));
+  $('#pcopy').addEventListener('click',()=>copyTable(posts().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),[['Date','date'],['Time','time'],['Format','format'],['Title','title'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Canva draft','canvaLink'],['Live links','liveLinks'],['Caption','caption'],['Added by','addedBy'],['Created','addedAt']]));
  },
  body(){
   if(!scope().length)return emptyState();
@@ -667,14 +669,18 @@ function edit(id,fresh){
   <label class="ck u" for="f_urgent"><input id="f_urgent" type="checkbox" ${it.urgent?'checked':''}>Urgent, needs attention (pins it to the top)</label>
   <label for="f_canvaLink">Canva draft link<input id="f_canvaLink" type="url" placeholder="https://www.canva.com/design/…" value="${esc(it.canvaLink)}"></label>
   <label for="f_caption">Caption<textarea id="f_caption">${esc(it.caption)}</textarea></label>`}
+  <fieldset><legend>Live links <span class="sm mute" style="font-weight:400">(where it's published: the live article, the Instagram post, anywhere else)</span></legend><div id="llList">${[...(it.liveLinks||[]),...((it.liveLinks||[]).length?[]:[''])].map(u=>`<div class="llr"><input type="url" class="llin" placeholder="https://" value="${esc(u)}" aria-label="Live link"><button type="button" class="llx" aria-label="Remove this link" title="Remove this link">×</button></div>`).join('')}</div><button type="button" class="link" id="llAdd" style="justify-self:start">+ Add another link</button></fieldset>
   <label for="f_notes">Notes<textarea id="f_notes" rows="2" style="min-height:60px">${esc(it.notes)}</textarea></label>
   ${[['canvaLink','Open Canva draft']].filter(([k])=>safeUrl(it[k])).map(([k,l])=>`<a href="${esc(safeUrl(it[k]))}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">${l}</a>`).join(' · ')}
   ${linked?`<p class="sm" style="margin:0">${A?'Carousel in the Instagram planner':'From article'}: <b>${esc(linked.title||'Untitled')}</b></p>`:''}
   <div class="foot">${fresh?'':'<button type="button" class="dan l" id="f_del">Delete</button>'}<button type="button" id="f_cancel">Cancel</button><button class="pri" type="submit">${fresh?'Add':'Save'}</button></div>`;
   const d=$('#dlg');d.showModal();$('#f_title').focus();
   d.querySelectorAll('input[type=date],input[type=time]').forEach(el=>el.addEventListener('click',()=>{try{el.showPicker()}catch{}}));
+  const llRow=()=>{const r=document.createElement('div');r.className='llr';r.innerHTML='<input type="url" class="llin" placeholder="https://" aria-label="Live link"><button type="button" class="llx" aria-label="Remove this link" title="Remove this link">×</button>';return r};
+  $('#llAdd').onclick=()=>{const r=llRow();$('#llList').append(r);r.querySelector('input').focus()};
+  $('#llList').onclick=e=>{const x=e.target.closest('.llx');if(!x)return;const L=$('#llList');x.closest('.llr').remove();if(!L.children.length)L.append(llRow())};
   const collect=()=>{const o={...it};d.querySelectorAll('[id^=f_]').forEach(el=>{const k=el.id.slice(2);if(['del','plan','cancel'].includes(k)||el.type==='radio')return;o[k]=el.type==='checkbox'?el.checked:el.value.trim()});
-    const st=d.querySelector('input[name=f_stage]:checked');if(st)o.status=st.value;const fm=d.querySelector('input[name=f_format]:checked');if(fm)o.format=fm.value;return o};
+    o.liveLinks=[...d.querySelectorAll('.llin')].map(i=>i.value.trim()).filter(Boolean);const st=d.querySelector('input[name=f_stage]:checked');if(st)o.status=st.value;const fm=d.querySelector('input[name=f_format]:checked');if(fm)o.format=fm.value;return o};
   $('#f_cancel').onclick=()=>d.close();
   if($('#f_del'))$('#f_del').onclick=()=>{d.close();drop(it.id)};
   if($('#f_plan'))$('#f_plan').onclick=async()=>{const o=collect();if(!o.title){$('#f_title').reportValidity();return}o.wantsCarousel=true;d.close();await save(o);planCarousel(o.id)};
@@ -717,7 +723,7 @@ let tt;function toast(msg,act,fn){const t=$('#toast');t.innerHTML='';const s=doc
 
 /* ---------- copy as table ---------- */
 async function copyTable(L,cols){
-  const cell=v=>String(v===true?'Yes':v===false?'No':v??'').replace(/[\t\r\n]+/g,' ');
+  const cell=v=>String(Array.isArray(v)?v.join(' '):v===true?'Yes':v===false?'No':v??'').replace(/[\t\r\n]+/g,' ');
   const tsv=[cols.map(c=>c[0]).join('\t'),...L.map(x=>cols.map(c=>cell(x[c[1]])).join('\t'))].join('\n');
   try{await navigator.clipboard.writeText(tsv);toast(`Copied ${L.length} rows. Paste into Excel.`)}
   catch{$('#dlgForm').innerHTML=`<h2>Copy this into Excel</h2><textarea id="cpT" rows="12" readonly></textarea><div class="foot"><button class="pri" type="submit">Done</button></div>`;$('#cpT').value=tsv;$('#dlgForm').onsubmit=null;$('#dlg').showModal();$('#cpT').select()}
