@@ -199,7 +199,7 @@ const DAY=86400000;
 let items=new Map(), config={cats:DEF_CATS.slice(),people:DEF_PEOPLE.slice(),drafters:DEF_DRAFTERS.slice(),team:'Content hub',pw:''};
 let mode='wait', me='';
 let view='overview';
-const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',pst:'All',pview:'list',plat:'All',pslug:'',more:new Set(),fold:new Map(),guide:null};
+const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',pst:'All',pview:'list',plat:'All',pslug:'',ast:'All',more:new Set(),fold:new Map(),guide:null};
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -397,6 +397,7 @@ function render(full){
   const V=R[view];
   if(full||shownView!==view){const ov=$('#view'),nv=ov.cloneNode(false);ov.replaceWith(nv);nv.innerHTML=V.shell();shownView=view;bindCommon(nv);V.bind&&V.bind(nv)}
   const b=$('#body');if(b)b.innerHTML=V.body();
+  const pn=$('#pplNav');if(pn&&view==='articles')pn.outerHTML=peopleNav();
 }
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -412,13 +413,14 @@ const flagBtn=x=>`<button type="button" class="flag" data-flag="${esc(x.id)}" ar
 function links(x){const L=[];const add=(u,l)=>{const s=safeUrl(u);if(s)L.push(`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(l)}</a>`)};const R=rawsOf(x);R.forEach((u,i)=>add(u,R.length>1?`Raw material ${i+1}`:'Raw material'));if(x.kind==='post')add(x.canvaLink,'Canva draft');else add(x.wpLink,'WordPress');return L.join('')}
 const catSpan=c=>`<span><span class="dot" style="background:${catCol(c)}"></span> ${esc(c||'No category')}</span>`;
 const titleLine=x=>`<div class="rt">${x.urgent&&x.status!=='Published'?'<span class="ub">Urgent</span>':''}<span class="tt">${esc(x.title||'Untitled')}</span></div>`;
-function artRow(a,showPerson){
-  const late=isLate(a),planned=a.postId&&items.has(a.postId);
+function artRow(a,showPerson,showDay){
+  const late=isLate(a),planned=a.postId&&items.has(a.postId),wk=showDay!==undefined,ad=a.addedAt?new Date(a.addedAt):null;
   const meta=[showPerson?`<span class="who">Requested by ${esc(a.requestedBy||'no one yet')}</span>`:'',catSpan(a.category),a.author?`<span>Author: ${esc(a.author)}</span>`:'',a.draftedBy?`<span>Drafted by ${esc(a.draftedBy)}</span>`:'',
     a.publishDate?`<span${late?' class="late"':''}>Publish ${esc(dShort(a.publishDate))}${late?', overdue':''}</span>`:'',
-    `<span>Added ${esc(a.addedAt?dShort(ymd(new Date(a.addedAt))):'today')}</span>`,
+    wk?'':`<span>Added ${esc(a.addedAt?dShort(ymd(new Date(a.addedAt))):'today')}</span>`,
     a.wantsCarousel?`<span>${planned?'Carousel planned':'Carousel'}</span>`:'',links(a)].join('');
-  return `<div class="r c ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-id="${esc(a.id)}" tabindex="0"><div><div class="rt">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}<a class="tt" href="#articles" data-edit="${esc(a.id)}">${esc(a.title||'Untitled')}</a></div><div class="rs">${meta}</div></div><div class="ra">${flagBtn(a)}${stSel(a)}</div></div>`;
+  const dcol=wk?`<div class="rd"><b class="${showDay?'':'hide'}">${ad?esc(ymd(ad).slice(0,7)===selMonth?ad.toLocaleDateString(undefined,{weekday:'short'})+' '+ad.getDate():dShort(ymd(ad))):'—'}</b><small>${ad?esc(pad(ad.getHours())+':'+pad(ad.getMinutes())):''}</small></div>`:'';
+  return `<div class="r c ${wk?'d':''} ${wk&&showDay?'nd':''} ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-id="${esc(a.id)}" tabindex="0">${dcol}<div><div class="rt">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}<a class="tt" href="#articles" data-edit="${esc(a.id)}">${esc(a.title||'Untitled')}</a></div><div class="rs">${meta}</div></div><div class="ra">${flagBtn(a)}${stSel(a)}</div></div>`;
 }
 function postRow(p,showDay){
   const late=isLate(p);
@@ -448,6 +450,7 @@ function bindCommon(v){
     if(t.closest('[data-ex]')){addExamples();return}
     const more=t.closest('[data-more]');if(more){ui.more.add(more.dataset.more);render();return}
     const ps=t.closest('[data-pst]');if(ps){ui.pst=ps.dataset.pst;render();return}
+    const as=t.closest('[data-ast]');if(as){ui.ast=as.dataset.ast;render();return}
     const fl=t.closest('[data-flag]');if(fl){const it=items.get(fl.dataset.flag);if(it){save({...it,urgent:!it.urgent});toast(it.urgent?`“${it.title||'Item'}” is no longer urgent`:`“${it.title||'Item'}” marked urgent and pinned to the top`)}return}
     const pl=t.closest('[data-plan]');if(pl){planCarousel(pl.dataset.plan);return}
     const op=t.closest('[data-open]');if(op){goItem(op.dataset.open);return}
@@ -498,12 +501,15 @@ R.overview={
  }
 };
 
+function peopleNav(){const cp=curPerson(),P=people(),S=arts(),cnt=p=>S.filter(a=>(a.requestedBy||'')===p).length,un=cnt('');
+  const pb=(href,label,n,on)=>`<a class="pb" href="#${href}" ${on?'aria-current="page"':''}>${esc(label)}<span>${n}</span></a>`;
+  return `<nav id="pplNav" class="people" aria-label="Requested by"><span class="lbl">Requested by</span>${pb('articles','Everyone',S.length,cp===null)}${P.map(p=>pb('articles-'+slug(p),p,cnt(p),cp===p)).join('')}${un?pb('articles-not-set','Not set',un,cp===''):''}</nav>`}
 R.articles={
  shell(){
   const cp=curPerson(),P=people(),S=arts(),cnt=p=>S.filter(a=>(a.requestedBy||'')===p).length,un=cnt('');
   const pb=(href,label,n,on)=>`<a class="pb" href="#${href}" ${on?'aria-current="page"':''}>${esc(label)}<span>${n}</span></a>`;
   return `<p class="crumb">${cp===null?'Articles · everyone':cp?`Articles requested by ${esc(cp)}`:'Articles with no requester'}</p>`+monthPicker()+
-  `<nav class="people" aria-label="Requested by"><span class="lbl">Requested by</span>${pb('articles','Everyone',S.length,cp===null)}${P.map(p=>pb('articles-'+slug(p),p,cnt(p),cp===p)).join('')}${un?pb('articles-not-set','Not set',un,cp===''):''}</nav>`+
+  peopleNav()+
   `<div class="tool">${segBtns('av',[['list','List'],['cal','Calendar']],ui.aview)}<input type="search" id="aq" placeholder="Search articles" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><button class="pri" data-new="article" type="button">New article</button></div><div id="body"></div>`},
  bind(v){
   bindSeg(v,'av',x=>ui.aview=x);
@@ -517,11 +523,29 @@ R.articles={
   if(ui.aview==='cal')return calHtml('article',mine);
   const q=ui.aq.toLowerCase();
   const L=arts().filter(a=>mine(a)&&(!ui.acat||a.category===ui.acat)&&(!q||[a.title,a.author,a.caption,a.addedBy,a.requestedBy,a.draftedBy].join(' ').toLowerCase().includes(q)));
-  const srt=(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||(a.publishDate||'9999').localeCompare(b.publishDate||'9999')||(a.addedAt||0)-(b.addedAt||0);
-  return A_ST.map(s=>{
-    const c=L.filter(a=>stOf(a)===s).sort(srt),key='a:'+(ui.pslug||'all')+':'+s,lim=ui.more.has(key)?c.length:25;
-    return `<details class="stage acc" data-st="${esc(s)}" data-fold="${esc(key)}" ${foldOpen(key,false)?'open':''}><summary><h3><i class="sdot" data-st="${esc(s)}"></i>${esc(s==='Published'?'Published in '+mLabel(selMonth):s)}</h3><span class="cnt">${c.length}</span></summary><div class="accb">${c.length?c.slice(0,lim).map(a=>artRow(a,cp===null)).join(''):'<p class="none">Nothing here.</p>'}${c.length>lim?`<button type="button" class="link more" data-more="${esc(key)}">Show all ${c.length}</button>`:''}</div></details>`;
-  }).join('');
+  const counts=[['All',L.length],...A_ST.map(st=>[st,L.filter(a=>stOf(a)===st).length])];
+  const chips=`<div class="chips" role="group" aria-label="Stage">${counts.map(([st,n])=>`<button type="button" data-ast="${esc(st)}" aria-pressed="${ui.ast===st}" style="display:inline-flex;align-items:center;gap:7px">${st==='All'?'':`<i class="sdot" data-st="${esc(st)}"></i>`}${esc(st==='All'?'All stages':st)}<span>${n}</span></button>`).join('')}</div>`;
+  const F=ui.ast==='All'?L:L.filter(a=>stOf(a)===ui.ast);
+  if(!F.length)return chips+'<p class="none">No articles match. Try another stage, or add a new article.</p>';
+  const dayOf=a=>a.addedAt?ymd(new Date(a.addedAt)):'';
+  const srt=(a,b)=>(a.addedAt||0)-(b.addedAt||0);
+  const isU=a=>a.urgent&&a.status!=='Published';
+  const U=F.filter(isU).sort(srt),rest=F.filter(a=>!isU(a));
+  const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),sp=cp===null;
+  const rows=l=>{let last='';return l.map(a=>{const d=dayOf(a),show=d!==last;last=d;return artRow(a,sp,show)}).join('')};
+  const grp=(key,title,l,def,cls='')=>{if(!l.length)return '';const lim=ui.more.has(key)?l.length:40;return `<details class="wk ${cls}" data-fold="${esc(key)}" ${foldOpen(key,def)?'open':''}><summary><h3>${title}</h3><span class="n">${l.length} ${l.length===1?'article':'articles'}</span></summary>${rows(l.slice(0,lim))}${l.length>lim?`<button type="button" class="link more" data-more="${esc(key)}">Show all ${l.length}</button>`:''}</details>`};
+  let out=grp('au','Urgent, needs attention',U,true,'urgent');
+  out+=grp('aearly:'+selMonth,'Added in earlier months',rest.filter(a=>dayOf(a)<first).sort(srt),true);
+  let n=1;
+  for(let w=wkStart(first);w<nextM;w=addD(w,7),n++){
+    const from=w<first?first:w,end=addD(w,7),to=end>nextM?nextM:end;
+    const l=rest.filter(a=>{const d=dayOf(a);return d>=from&&d<to}).sort(srt);
+    const cur=t>=from&&t<to,past=to<=t;
+    const title=`Week ${n} <span class="mute" style="font-weight:500">· ${pd(from).getDate()}–${pd(addD(to,-1)).getDate()} ${esc(mShort(selMonth))}</span>${cur?' <span class="pill" style="margin-inline-start:6px">This week</span>':''}`;
+    out+=l.length?grp('aw:'+from,title,l,!past||l.some(a=>a.status!=='Published')):`<details class="wk nopost" open><summary><h3>${title}</h3><span class="n">No articles</span></summary></details>`;
+  }
+  out+=grp('alate:'+selMonth,'Added in later months',rest.filter(a=>dayOf(a)>=nextM).sort(srt),false);
+  return chips+out;
  }
 };
 
