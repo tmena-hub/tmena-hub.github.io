@@ -419,7 +419,7 @@ function artRow(a,showPerson,showDay){
     a.publishDate?`<span${late?' class="late"':''}>Publish ${esc(dShort(a.publishDate))}${late?', overdue':''}</span>`:'',
     wk?'':`<span>Added ${esc(a.addedAt?dShort(ymd(new Date(a.addedAt))):'today')}</span>`,
     a.wantsCarousel?`<span>${planned?'Carousel planned':'Carousel'}</span>`:'',links(a)].join('');
-  const dcol=wk?`<div class="rd"><b class="${showDay?'':'hide'}">${ad?esc(ymd(ad).slice(0,7)===selMonth?ad.toLocaleDateString(undefined,{weekday:'short'})+' '+ad.getDate():dShort(ymd(ad))):'—'}</b><small>${ad?esc(pad(ad.getHours())+':'+pad(ad.getMinutes())):''}</small></div>`:'';
+  const dcol=wk?`<div class="rd"><b class="${showDay?'':'hide'}">${ad?esc(ymd(ad).slice(0,7)===selMonth?ad.toLocaleDateString(undefined,{weekday:'short'})+' '+ad.getDate():dShort(ymd(ad))):'—'}</b></div>`:'';
   return `<div class="r c ${wk?'d':''} ${wk&&showDay?'nd':''} ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-id="${esc(a.id)}" tabindex="0">${dcol}<div><div class="rt">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}<a class="tt" href="#articles" data-edit="${esc(a.id)}">${esc(a.title||'Untitled')}</a></div><div class="rs">${meta}</div></div><div class="ra">${flagBtn(a)}${stSel(a)}</div></div>`;
 }
 function postRow(p,showDay){
