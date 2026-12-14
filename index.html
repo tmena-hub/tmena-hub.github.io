@@ -608,7 +608,8 @@ R.info={
    <p class="sm mute" style="margin:0">The first eight get their own colour in the analytics ring. Renaming a category here doesn't rename it on existing items.</p><button class="pri" id="sSave" type="button">Save settings</button></div>
   <div class="imp">${pwPanel()}<h3 style="margin-top:14px">Example content</h3><p class="sm mute" style="margin:0" id="exCount"></p><button class="dan" id="exDel" type="button">Remove example items</button></div>
  </div></section>
- `,
+ 
+ ${mode==='firebase'?'<section class="sec"><h2>Who\'s in the hub</h2><div id="memList" style="max-width:720px"></div></section>':''}`,
  bind(v){
   renderPeople();renderDrafters();
   $('#dplForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#dNew').value.trim().replace(/\s+/g,' ');if(!n)return;const L=drafters();if(L.some(x=>x.toLowerCase()===n.toLowerCase())){toast(`${n} is already in the list`);return}config={...config,drafters:[...L,n]};saveCfg();toast(`${n} added to Drafted by`)});
@@ -703,7 +704,7 @@ function pwPanel(){
 function renderMembers(){
   const el=$('#memList');if(!el)return;const uid=fb&&fb.auth.currentUser&&fb.auth.currentUser.uid;
   const L=[...members.entries()].sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
-  el.innerHTML=L.map(([id,m])=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(m.name)}${m.admin?' <span class="pill ok">Admin</span>':''}${id===uid?' <span class="sm mute">(you)</span>':''}</div><div class="sm mute">${esc(m.email)}${m.joinedAt?' · joined '+esc(fmtTs(m.joinedAt)):''}</div>${isAdmin()&&id!==uid?`<div class="meta"><button class="adv" style="min-height:36px" data-mk="${esc(id)}">${m.admin?'Remove admin':'Make admin'}</button><button class="adv dan" style="min-height:36px" data-rm="${esc(id)}">Remove from hub</button></div>`:''}</div></div>`).join('')||'<p class="mute">Nobody yet.</p>';
+  el.innerHTML=L.map(([id,m])=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(m.name)}${id===uid?' <span class="sm mute">(you)</span>':''}</div><div class="sm mute">${esc(m.email)}${m.joinedAt?' · joined '+esc(fmtTs(m.joinedAt)):''}</div>${isAdmin()&&id!==uid?`<div class="meta"><button class="adv" style="min-height:36px" data-mk="${esc(id)}">${m.admin?'Remove admin':'Make admin'}</button><button class="adv dan" style="min-height:36px" data-rm="${esc(id)}">Remove from hub</button></div>`:''}</div></div>`).join('')||'<p class="mute">Nobody yet.</p>';
 }
 function catRows(L){const cats=[...config.cats];L.forEach(x=>{if(x.category&&!cats.includes(x.category))cats.push(x.category)});
   const rows=cats.map(c=>({name:c,n:L.filter(x=>x.category===c).length,col:catCol(c)}));
