@@ -423,7 +423,7 @@ function artRow(a,showPerson){
 function postRow(p,showDay){
   const late=isLate(p);
   const day=p.date?`${pd(p.date).toLocaleDateString(undefined,{weekday:'short'})} ${pd(p.date).getDate()}`:'No date';
-  const meta=[`<span>${esc(p.format||'Carousel')}</span>`,catSpan(p.category),late?'<span style="color:var(--urg);font-weight:600">Late</span>':'',`<span>by ${esc(p.addedBy||'someone')}</span>`,links(p),p.example?'<span>Example</span>':''].join('');
+  const meta=[`<span>${esc(p.format||'Carousel')}</span>`,catSpan(p.category),late?'<span style="color:var(--urg);font-weight:600">Late</span>':'',(p.createdBy?`<span class="who">Created by ${esc(p.createdBy)}</span>`:`<span>Added by ${esc(p.addedBy||'someone')}</span>`),links(p),p.example?'<span>Example</span>':''].join('');
   return `<div class="r d ${showDay?'nd':''} ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-id="${esc(p.id)}" tabindex="0"><div class="rd"><b class="${showDay?'':'hide'}">${esc(day)}</b><small>${esc(p.time||'')}</small></div><div>${titleLine(p)}<div class="rs">${meta}</div></div><div class="ra">${flagBtn(p)}${stSel(p)}</div></div>`;
 }
 function emptyState(){return `<div class="empty"><h2>Nothing in ${esc(mLabel(selMonth))} yet</h2><p class="mute" style="margin:0;max-width:60ch">Pick another month above, add something new, or bring in your old Excel sheets from Guides &amp; settings. To see how the hub works first, load some example items; you can remove them in one click later.</p>
@@ -530,13 +530,13 @@ R.instagram={
  bind(v){
   bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'pf',x=>ui.pfmt=x);
   $('#pq').addEventListener('input',e=>{ui.pq=e.target.value;render()});
-  $('#pcopy').addEventListener('click',()=>copyTable(posts().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),[['Date','date'],['Time','time'],['Format','format'],['Title','title'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Canva draft','canvaLink'],['Raw materials','rawLinks'],['Caption','caption'],['Added by','addedBy'],['Created','addedAt']]));
+  $('#pcopy').addEventListener('click',()=>copyTable(posts().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),[['Date','date'],['Time','time'],['Created by','createdBy'],['Format','format'],['Title','title'],['Category','category'],['Stage','status'],['Urgent','urgent'],['Canva draft','canvaLink'],['Raw materials','rawLinks'],['Caption','caption'],['Added by','addedBy'],['Created','addedAt']]));
  },
  body(){
   if(!scope().length)return emptyState();
   if(ui.pview==='cal')return calHtml('post');
   const q=ui.pq.toLowerCase();
-  let L=posts().filter(p=>(ui.pfmt==='All'||p.format===ui.pfmt)&&(!q||[p.title,p.caption,p.addedBy].join(' ').toLowerCase().includes(q)));
+  let L=posts().filter(p=>(ui.pfmt==='All'||p.format===ui.pfmt)&&(!q||[p.title,p.caption,p.addedBy,p.createdBy].join(' ').toLowerCase().includes(q)));
   const chips=`<div class="chips" role="group" aria-label="Stage">${[['All',L.length],...P_ST.map(s=>[s,L.filter(p=>p.status===s).length])].map(([s,n])=>`<button type="button" data-pst="${esc(s)}" aria-pressed="${ui.pst===s}" style="display:inline-flex;align-items:center;gap:7px">${s==='All'?'':`<i class="sdot" data-st="${esc(s)}"></i>`}${esc(s==='All'?'All stages':s)}<span>${n}</span></button>`).join('')}</div>`;
   if(ui.pst!=='All')L=L.filter(p=>p.status===ui.pst);
   if(!L.length)return chips+'<p class="none">No posts match. Try another stage or format, or add a new post.</p>';
@@ -596,7 +596,7 @@ R.info={
  <section class="sec"><h2>Appearance</h2><p class="sm mute" style="margin:0 0 10px">Just for you, on this device. Everyone else keeps their own choice.</p>${segBtns('theme',[['light','Day (white)'],['dark','Night']],document.documentElement.dataset.hub==='dark'?'dark':'light')}</section>
  <section class="sec"><h2>Requested by</h2><p class="sm mute" style="margin:0 0 10px;max-width:60ch">The people who source and request articles. Each person gets their own page in Articles listing what they've requested.</p><div id="pplList" style="max-width:520px"></div>
    <form id="pplForm" style="display:flex;gap:8px;max-width:520px;margin-top:12px"><input id="pNew" placeholder="Name of new person" aria-label="Name of new person" autocomplete="off"><button class="pri" type="submit">Add person</button></form></section>
- <section class="sec"><h2>Drafted by</h2><p class="sm mute" style="margin:0 0 10px;max-width:60ch">The people who pick up requests and draft them. These are the options in each article's Drafted by menu.</p><div id="dplList" style="max-width:520px"></div>
+ <section class="sec"><h2>Drafted by</h2><p class="sm mute" style="margin:0 0 10px;max-width:60ch">The people who pick up requests and draft them. These are the options in each article's Drafted by menu and each Instagram post's Created by menu.</p><div id="dplList" style="max-width:520px"></div>
    <form id="dplForm" style="display:flex;gap:8px;max-width:520px;margin-top:12px"><input id="dNew" placeholder="Name of new drafter" aria-label="Name of new drafter" autocomplete="off"><button class="pri" type="submit">Add drafter</button></form></section>
  <section class="sec"><h2>Import from Excel</h2><div class="imp" style="max-width:720px"><p class="sm mute" style="margin:0">Download a sheet as .xlsx or .csv and bring it in. Columns are matched automatically (name or title, author, link, Canva, carousel, caption, category, date, stage, urgent…), and you'll see the match before anything is added. Dates in the sheet decide which month each row lands in.</p>
    <label class="sm" for="impDest" style="font-weight:600;display:grid;gap:5px">These rows are<select id="impDest"><option value="article">Articles</option><option value="post">Instagram posts</option></select></label>
@@ -608,7 +608,7 @@ R.info={
    <p class="sm mute" style="margin:0">The first eight get their own colour in the analytics ring. Renaming a category here doesn't rename it on existing items.</p><button class="pri" id="sSave" type="button">Save settings</button></div>
   <div class="imp">${pwPanel()}<h3 style="margin-top:14px">Example content</h3><p class="sm mute" style="margin:0" id="exCount"></p><button class="dan" id="exDel" type="button">Remove example items</button></div>
  </div></section>
- ${mode==='firebase'?'<section class="sec"><h2>Who\'s in the hub</h2><div id="memList" style="max-width:720px"></div></section>':''}`,
+ `,
  bind(v){
   renderPeople();renderDrafters();
   $('#dplForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#dNew').value.trim().replace(/\s+/g,' ');if(!n)return;const L=drafters();if(L.some(x=>x.toLowerCase()===n.toLowerCase())){toast(`${n} is already in the list`);return}config={...config,drafters:[...L,n]};saveCfg();toast(`${n} added to Drafted by`)});
@@ -661,7 +661,8 @@ function edit(id,fresh){
   <label class="ck" for="f_wantsCarousel"><input id="f_wantsCarousel" type="checkbox" ${it.wantsCarousel?'checked':''}>Turn this into an Instagram carousel <span class="sm mute" style="font-weight:400">(adds it to Instagram automatically)</span></label>
   <label for="f_caption">Carousel caption<textarea id="f_caption">${esc(it.caption)}</textarea></label>
   <label for="f_wpLink">WordPress draft link<input id="f_wpLink" type="url" placeholder="https://" value="${esc(it.wpLink)}"></label>`
-  :`${radios('f_format',FORMATS.includes(it.format)?FORMATS:[...FORMATS,it.format],it.format||'Carousel','Format')}
+  :`<label for="f_createdBy">Created by<select id="f_createdBy"><option value="">Not picked up yet</option>${[...new Set([...drafters(),it.createdBy].filter(Boolean))].map(n=>`<option ${n===it.createdBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  ${radios('f_format',FORMATS.includes(it.format)?FORMATS:[...FORMATS,it.format],it.format||'Carousel','Format')}
   <label for="f_title">What it is<input id="f_title" required value="${esc(it.title)}"></label>
   <div class="g2"><label for="f_category">Category<select id="f_category">${catOpts(it.category)}</select></label><label for="f_articleId">From article<select id="f_articleId"><option value="">None</option>${arts().map(a=>`<option value="${esc(a.id)}" ${a.id===it.articleId?'selected':''}>${esc(a.title||'Untitled')}</option>`).join('')}${it.articleId&&!arts().some(a=>a.id===it.articleId)&&linked?`<option value="${esc(it.articleId)}" selected>${esc(linked.title||'Untitled')}</option>`:''}</select></label></div>
   <div class="g2"><label for="f_date">Post date<input id="f_date" type="date" value="${esc(it.date)}"></label><label for="f_time">Time<input id="f_time" type="time" value="${esc(it.time)}"></label></div>
@@ -731,7 +732,7 @@ async function copyTable(L,cols){
 
 /* ---------- import ---------- */
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('Could not load the spreadsheet reader'));document.head.append(s)})}
-const MAP=[['requestedBy',/request|sourced|source by/i],['draftedBy',/publisher|drafted|drafter|draft by|drafting/i],['wpLink',/wordpress|\bwp\b|cms link/i],['published',/^\s*publish(ed)?\s*\??\s*$/i],['notes',/social|print|issue|\bigs\b|^\s*post\s*$/i],['canvaLink',/canva/i],['urgent',/urgent|priority/i],['caption',/caption/i],['wantsCarousel',/carou/i],['author',/author|writer|\bby\b/i],['date',/date|\bday\b|when|schedul/i],['time',/\btime\b/i],['rawLink',/link|url|drive|raw|doc|folder|image/i],['category',/categ|section|vertical|desk|topic/i],['format',/format|type/i],['status',/status|stage|done/i],['notes',/note|comment/i],['title',/title|headline|name|article/i]];
+const MAP=[['createdBy',/created by|made by|designer|designed by/i],['requestedBy',/request|sourced|source by/i],['draftedBy',/publisher|drafted|drafter|draft by|drafting/i],['wpLink',/wordpress|\bwp\b|cms link/i],['published',/^\s*publish(ed)?\s*\??\s*$/i],['notes',/social|print|issue|\bigs\b|^\s*post\s*$/i],['canvaLink',/canva/i],['urgent',/urgent|priority/i],['caption',/caption/i],['wantsCarousel',/carou/i],['author',/author|writer|\bby\b/i],['date',/date|\bday\b|when|schedul/i],['time',/\btime\b/i],['rawLink',/link|url|drive|raw|doc|folder|image/i],['category',/categ|section|vertical|desk|topic/i],['format',/format|type/i],['status',/status|stage|done/i],['notes',/note|comment/i],['title',/title|headline|name|article/i]];
 let impRows=null,impName='';
 async function readSheet(f){
   const out=$('#impOut');out.innerHTML='<p class="mute">Reading…</p>';
@@ -747,7 +748,7 @@ function previewSheet(ws){
   const used=new Set(),m={};
   for(const h of heads){for(const [k,re] of MAP){if((used.has(k)&&k!=='notes')||!re.test(h))continue;if(k==='wantsCarousel'&&/caption|date/i.test(h))continue;m[h]=k;used.add(k);break}}
   impRows={rows,m,dest};
-  const lab={draftedBy:'Drafted by',wpLink:'WordPress link',published:'Published? (ticked = Published)',requestedBy:'Requested by',canvaLink:'Canva draft link',urgent:'Urgent',title:'Name / title',author:'Author',rawLink:dest==='article'?'Raw material link':'Canva draft link',wantsCarousel:'Carousel?',caption:'Caption',category:'Category',date:dest==='article'?'Publish date':'Post date',time:'Time',format:'Format',status:'Status',notes:'Notes'};
+  const lab={createdBy:'Created by',draftedBy:'Drafted by',wpLink:'WordPress link',published:'Published? (ticked = Published)',requestedBy:'Requested by',canvaLink:'Canva draft link',urgent:'Urgent',title:'Name / title',author:'Author',rawLink:dest==='article'?'Raw material link':'Canva draft link',wantsCarousel:'Carousel?',caption:'Caption',category:'Category',date:dest==='article'?'Publish date':'Post date',time:'Time',format:'Format',status:'Status',notes:'Notes'};
   const real=rows.filter(r=>String(r[Object.keys(m).find(h=>m[h]==='title')]||'').trim());
   $('#impPrev').innerHTML=`<p class="sm" style="margin:0"><b>${real.length}</b> rows with a name found${rows.length-real.length?` (${rows.length-real.length} blank rows skipped)`:''}.</p><div class="scroll"><table class="map"><thead><tr><th>Your column</th><th>Goes into</th></tr></thead><tbody>${heads.map(h=>`<tr><td>${esc(h)}</td><td>${m[h]?esc(lab[m[h]]):'<span class="mute">Kept in notes</span>'}</td></tr>`).join('')}</tbody></table></div>${used.has('title')?`<button class="pri" id="impGo">Import ${real.length} rows</button>`:'<p style="color:var(--claret)">No column looks like a name or title, so nothing can be imported. Rename that column to “Title” and try again.</p>'}`;
   if($('#impGo'))$('#impGo').addEventListener('click',runImport);
@@ -770,6 +771,7 @@ async function runImport(){
     else if(k==='format'){const f=FORMATS.find(f=>String(v).toLowerCase().includes(f.toLowerCase().split(' ')[0]));if(f)it.format=f}
     else if(k==='urgent')it.urgent=yes(v);
     else if(k==='draftedBy')it.draftedBy=matchName(v,drafters());
+    else if(k==='createdBy')it.createdBy=matchName(v,drafters());
     else if(k==='requestedBy')it.requestedBy=matchName(v,people());
     else if(k==='published'){if(yes(v))it.status='Published';else if(!['false','no',''].includes(String(v).trim().toLowerCase()))extra.push(`${h}: ${v}`)}
     else if(k==='notes'){extra.push(`${h}: ${v instanceof Date?ymd(v):v}`)}

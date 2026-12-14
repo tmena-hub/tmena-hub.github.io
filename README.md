@@ -77,12 +77,11 @@ Once a file is there, its **Open guide** button appears in Guides & settings. Un
 - **Months:** Articles, Instagram and Analytics open on the current month. Pick a year and click any month to jump to it. Unfinished work shows whatever month it's from, so nothing open gets hidden. Loading one month at a time keeps the hub inside Firebase's free daily allowance, however many years of content build up.
 - **Stages:** articles go Requested → Drafting → Waiting for review → Ready → Published. Instagram posts go Drafting → Waiting for review → Ready → Published. Change the stage from the dropdown on each row, or inside the item. A message with **Undo** confirms every move.
 - **Requested by:** every article records who sourced and requested it, which is separate from the author. Each person in the lineup has their own Articles page (click their name next to the months) listing what they've requested, grouped by stage. Add or remove people under **Guides & settings → Requested by**. Removing someone doesn't delete their articles.
-- **Drafted by:** each article also records who picked up the request and is drafting it, chosen from a menu. Edit that list under **Guides & settings → Drafted by**. It starts with Hania and Tala.
+- **Drafted by:** each article also records who picked up the request and is drafting it, chosen from a menu. Edit that list under **Guides & settings → Drafted by**. It starts with Hania and Tala, and the same list is used for **Created by** on Instagram posts.
 - **Colours:** every stage has its own colour, shown on each row's left edge and on its stage dropdown: grey for Requested, orange for Drafting, amber for Waiting for review, blue for Ready and green for Published.
 - **Urgent:** the flag button on a row (or the Urgent checkbox inside an item) pins it to the top and lists it under **Needs attention** on the Overview.
 - **Deleting:** deleting anything shows a message with **Undo** for 8 seconds.
 
-- **Who's in:** the owner and any admins see everyone under **Guides & settings → Who's in the hub**. From there they can remove people or make them admins.
 - **Changing the team password** stops new people joining with the old one. It doesn't lock out people already in; remove those individually.
 - **Forgotten password:** on the sign-in screen, type your email and tap **Forgot your password?**. Firebase emails a reset link, which sometimes lands in spam.
 - **Editing the site later:** change `index.html` on GitHub and commit. The data in Firebase is untouched.
