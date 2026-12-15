@@ -149,7 +149,7 @@ button.sched{min-height:28px;height:28px;font-size:12.5px;padding:0 12px;border-
 .tpl{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;background:var(--card)}
 .tpl .ti2{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:21px;border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .tpl h3{margin:0;font-size:18px}.tpl p{margin:0}.tpl button{justify-self:start}.tpl .soon{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:99px;padding:2px 10px;justify-self:start}
-.tpllinks{max-width:760px}.tpllinks summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}.tpllinks .imp{margin-top:10px}
+.tplbtn{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid;color:#fff!important;text-decoration:none;font-weight:600;font-size:15px}.tplbtn:hover{filter:brightness(1.08)}
 .guide{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:8px;align-content:start;background:var(--card)}.guide .k{font-size:13px;font-weight:600;color:var(--sec-n)}
 .viewer{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:36px}.viewer .vh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}.viewer iframe{width:100%;height:min(80vh,900px);border:0;display:block;background:#fff}
 .sec{margin-top:10px;margin-bottom:34px;max-width:1100px}.sec>h2{margin-bottom:14px;font-size:24px}
@@ -405,7 +405,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-15-tpl2';
+const BUILD='2026-12-15-tpl3';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -694,32 +694,17 @@ R.info={
 };
 
 /* ---------- Canva templates ---------- */
-const TPL=[{k:'carousel',t:'Instagram carousel',name:'T MENA carousel',btn:'Create new carousel',ic:'carousel-horizontal',bg:'var(--sec-ib)',fg:'var(--sec-i)'},
- {k:'story',t:'Instagram story',name:'T MENA story',btn:'Create new story',ic:'device-mobile',bg:'#eeedfe',fg:'#534ab7'},
- {k:'article',t:'Article (WordPress)',name:'T MENA article',btn:'Create new article',ic:'article',bg:'var(--sec-ab)',fg:'var(--sec-a)'}];
-const tplLink=k=>safeUrl((config.tpl||{})[k]);
-const LIVE_TPL=['carousel'];
-function tplProblem(u){u=String(u||'').trim();if(!u)return '';if(!/^https:\/\/(www\.)?canva\.(com|link)\//i.test(u))return 'Use a Canva link that starts with https://www.canva.com/ or https://canva.link/.';
-  if(/\/edit(\?|$|#)/i.test(u))return 'This is an editing link, so everyone would work in the same design and overwrite each other. In Canva, open the design, click Share, choose “Template link”, and paste that link here instead.';return ''}
+const TPL=[{k:'carousel',t:'Instagram carousel',btn:'Open carousel template',url:'https://canva.link/seixuzvxd75fuaz',ic:'carousel-horizontal',bg:'var(--sec-ib)',fg:'var(--sec-i)'},
+ {k:'story',t:'Instagram story',btn:'Open story template',url:'',ic:'device-mobile',bg:'#eeedfe',fg:'#534ab7'},
+ {k:'article',t:'Article (WordPress)',btn:'Open article template',url:'',ic:'article',bg:'var(--sec-ab)',fg:'var(--sec-a)'}];
 function templatesHtml(){
-  const card=x=>{const live=LIVE_TPL.includes(x.k),u=tplLink(x.k);
+  const card=x=>{const u=safeUrl(x.url);
     return `<div class="tpl"><span class="ti2" style="background:${x.bg};color:${x.fg}"><i class="ti ti-${x.ic}" aria-hidden="true"></i></span><h3>${esc(x.t)}</h3>
-    ${!live?`<p class="sm mute">Template coming soon.</p><span class="soon">Coming soon</span>`
-    :u?`<p class="sm mute">Opens a brand-new copy of the template in Canva every time, so nobody works over anyone else's design. When you add the post in Instagram, paste your copy's link into “Canva draft link”.</p><button type="button" class="pri" data-tpl="${x.k}" style="background:${x.fg};border-color:${x.fg};color:#fff"><i class="ti ti-plus" aria-hidden="true"></i> ${esc(x.btn)}</button>`
-    :`<p class="sm mute">Add the Canva template link under “Template links” below to turn this on.</p>`}</div>`};
-  const T=config.tpl||{};
-  return `<section class="sec"><h2>Templates</h2><div class="tpls">${TPL.map(card).join('')}</div>
-  <details class="tpllinks"><summary>Template links</summary><div class="imp"><p class="sm mute" style="margin:0">Paste each design's <b>template link</b> from Canva (Share, then Template link). A template link gives each person their own new copy; a normal editing link would make everyone work in the same design.</p>
-  ${TPL.map(x=>`<label for="tpl_${x.k}" style="font-weight:600;display:grid;gap:5px">${esc(x.t)}<input id="tpl_${x.k}" type="url" placeholder="https://www.canva.com/design/…" value="${esc(T[x.k]||'')}"></label>`).join('')}
-  <p class="sm" id="tplErr" style="margin:0;color:var(--urg)" role="alert"></p><button class="pri" id="tplSave" type="button">Save template links</button></div></details></section>`;
+    ${u?`<a class="pri tplbtn" href="${esc(u)}" target="_blank" rel="noopener" style="background:${x.fg};border-color:${x.fg}"><i class="ti ti-external-link" aria-hidden="true"></i> ${esc(x.btn)}</a><p class="sm mute">Make sure to duplicate this one (in Canva: File, then Make a copy) and work in your copy. Do not edit directly over the template.</p>`
+    :`<p class="sm mute">Template coming soon.</p><span class="soon">Coming soon</span>`}</div>`};
+  return `<section class="sec"><h2>Templates</h2><div class="tpls">${TPL.map(card).join('')}</div></section>`;
 }
-function bindTemplates(v){
-  v.addEventListener('click',e=>{if(e.target.closest('#tplSave'))saveTpl()});
-  v.addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;const u=tplLink(b.dataset.tpl);if(!u)return;const w=window.open(u,'_blank');if(w){try{w.opener=null}catch{}}else location.href=u});
-}
-function saveTpl(){{const T={};let bad='';TPL.forEach(x=>{const val=$('#tpl_'+x.k).value.trim();const pr=tplProblem(val);if(pr&&!bad)bad=`${x.t}: ${pr}`;T[x.k]=val});
-    $('#tplErr').textContent=bad;if(bad)return;config={...config,tpl:T};saveCfg();toast('Template links saved')}
-}
+function bindTemplates(){}
 
 function renderDrafters(){const el=$('#dplList');if(!el)return;const L=drafters();el.innerHTML=L.map(n=>`<div class="ppl"><b>${esc(n)}</b><span class="sm mute">${[...items.values()].filter(a=>a.kind==='article'&&a.draftedBy===n&&a.status!=='Published').length} open</span><button type="button" class="dan" data-drm="${esc(n)}">Remove</button></div>`).join('')||'<p class="none">Nobody yet. Add the first person below.</p>'}
 function renderPeople(){const el=$('#pplList');if(!el)return;const L=config.people||DEF_PEOPLE;el.innerHTML=L.map(n=>`<div class="ppl"><b>${esc(n)}</b><span class="sm mute">${[...items.values()].filter(a=>a.kind==='article'&&a.requestedBy===n&&a.status!=='Published').length} open</span><button type="button" class="dan" data-prm="${esc(n)}">Remove</button></div>`).join('')||'<p class="none">Nobody yet. Add the first person below.</p>'}
