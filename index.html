@@ -145,6 +145,11 @@ button.sched{min-height:28px;height:28px;font-size:12.5px;padding:0 12px;border-
 .vw .lnks{display:flex;flex-wrap:wrap;gap:8px}.vw .lnks a{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}.vw .lnks a:hover{border-color:var(--mute)}
 .vw .txt{white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:10px;padding:10px 14px;margin:0}
 .guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-bottom:36px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-bottom:14px}
+.tpl{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;background:var(--card)}
+.tpl .ti2{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:21px;border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.tpl h3{margin:0;font-size:18px}.tpl p{margin:0}.tpl button{justify-self:start}.tpl .soon{font-size:12px;font-weight:700;color:var(--mute);background:var(--soft);border-radius:99px;padding:2px 10px;justify-self:start}
+.tpllinks{max-width:760px}.tpllinks summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}.tpllinks .imp{margin-top:10px}
 .guide{border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:8px;align-content:start;background:var(--card)}.guide .k{font-size:13px;font-weight:600;color:var(--sec-n)}
 .viewer{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:36px}.viewer .vh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}.viewer iframe{width:100%;height:min(80vh,900px);border:0;display:block;background:#fff}
 .sec{margin-top:10px;margin-bottom:34px;max-width:1100px}.sec>h2{margin-bottom:14px;font-size:24px}
@@ -329,7 +334,7 @@ async function drop(id){
   toast(`Deleted “${old.title||'item'}”`,'Undo',()=>{save(old)});
 }
 async function saveCfg(){
-  if(mode==='firebase'){try{await fb.F.setDoc(fdoc('config','main'),{team:config.team||'Content hub',cats:config.cats,people:config.people||DEF_PEOPLE,drafters:config.drafters||DEF_DRAFTERS,codeSet:!!config.codeSet})}catch(e){toast('Settings not saved: '+errMsg(e))}}else persistLocal();
+  if(mode==='firebase'){try{await fb.F.setDoc(fdoc('config','main'),{team:config.team||'Content hub',cats:config.cats,people:config.people||DEF_PEOPLE,drafters:config.drafters||DEF_DRAFTERS,tpl:config.tpl||{},codeSet:!!config.codeSet})}catch(e){toast('Settings not saved: '+errMsg(e))}}else persistLocal();
   render(true);
 }
 
@@ -400,7 +405,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-15-cats';
+const BUILD='2026-12-15-tpl2';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -672,6 +677,7 @@ R.info={
   $('#exDel').addEventListener('click',async()=>{let ex=[...items.values()].filter(x=>x.example);if(mode==='firebase'){try{const F=fb.F;const s=await F.getDocs(F.query(F.collection(fb.db,'items'),F.where('example','==',true)));ex=s.docs.map(d=>toItem(d)[1])}catch(e){toast(errMsg(e));return}}
    for(const x of ex){items.delete(x.id);if(mode==='firebase'){try{await fb.F.deleteDoc(fdoc('items',x.id))}catch{}}}persistLocal();render(true);toast(`Removed ${ex.length} example items`,'Undo',async()=>{for(const x of ex)await save(x);toast('Example items restored')})});
   $('#impFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)readSheet(f)});
+  bindTemplates(v);
   v.addEventListener('click',e=>{const g=e.target.closest('[data-guide]');if(g){ui.guide=g.dataset.guide==='close'?null:g.dataset.guide;render();if(ui.guide)$('#body').scrollIntoView({behavior:'smooth'})}});
   const ml=$('#memList');if(ml){renderMembers();ml.addEventListener('click',async e=>{
    const mk=e.target.closest('[data-mk]'),rm=e.target.closest('[data-rm]');
@@ -682,10 +688,38 @@ R.info={
  },
  body(){
   const g=GUIDES.find(x=>x.id===ui.guide&&guideOk[x.id]);
-  return `<section class="sec"><h2>Guides for new interns</h2><div class="guides">${GUIDES.map(x=>`<div class="guide"><span class="k">${esc(x.k)}</span><h3>${esc(x.t)}</h3><p class="sm mute" style="margin:0">${esc(x.d)}</p>${guideOk[x.id]?`<button type="button" class="pri" data-guide="${esc(x.id)}" style="justify-self:start;margin-top:6px">Open guide</button>`:`<p class="sm" style="margin:6px 0 0;color:var(--mute)">${x.id in guideOk?'Guide not added yet.':'Checking…'}</p>`}</div>`).join('')}</div>
+  return templatesHtml()+`<section class="sec"><h2>Guides for new interns</h2><div class="guides">${GUIDES.map(x=>`<div class="guide"><span class="k">${esc(x.k)}</span><h3>${esc(x.t)}</h3><p class="sm mute" style="margin:0">${esc(x.d)}</p>${guideOk[x.id]?`<button type="button" class="pri" data-guide="${esc(x.id)}" style="justify-self:start;margin-top:6px">Open guide</button>`:`<p class="sm" style="margin:6px 0 0;color:var(--mute)">${x.id in guideOk?'Guide not added yet.':'Checking…'}</p>`}</div>`).join('')}</div>
   ${g?`<div class="viewer"><div class="vh"><b style="margin-inline-end:auto">${esc(g.t)}</b><a href="${esc(g.f)}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Open in a new tab</a><button type="button" data-guide="close">Close</button></div><iframe src="${esc(g.f)}" title="${esc(g.t)}"></iframe></div>`:''}</section>`;
  }
 };
+
+/* ---------- Canva templates ---------- */
+const TPL=[{k:'carousel',t:'Instagram carousel',name:'T MENA carousel',btn:'Create new carousel',ic:'carousel-horizontal',bg:'var(--sec-ib)',fg:'var(--sec-i)'},
+ {k:'story',t:'Instagram story',name:'T MENA story',btn:'Create new story',ic:'device-mobile',bg:'#eeedfe',fg:'#534ab7'},
+ {k:'article',t:'Article (WordPress)',name:'T MENA article',btn:'Create new article',ic:'article',bg:'var(--sec-ab)',fg:'var(--sec-a)'}];
+const tplLink=k=>safeUrl((config.tpl||{})[k]);
+const LIVE_TPL=['carousel'];
+function tplProblem(u){u=String(u||'').trim();if(!u)return '';if(!/^https:\/\/(www\.)?canva\.(com|link)\//i.test(u))return 'Use a Canva link that starts with https://www.canva.com/ or https://canva.link/.';
+  if(/\/edit(\?|$|#)/i.test(u))return 'This is an editing link, so everyone would work in the same design and overwrite each other. In Canva, open the design, click Share, choose “Template link”, and paste that link here instead.';return ''}
+function templatesHtml(){
+  const card=x=>{const live=LIVE_TPL.includes(x.k),u=tplLink(x.k);
+    return `<div class="tpl"><span class="ti2" style="background:${x.bg};color:${x.fg}"><i class="ti ti-${x.ic}" aria-hidden="true"></i></span><h3>${esc(x.t)}</h3>
+    ${!live?`<p class="sm mute">Template coming soon.</p><span class="soon">Coming soon</span>`
+    :u?`<p class="sm mute">Opens a brand-new copy of the template in Canva every time, so nobody works over anyone else's design. When you add the post in Instagram, paste your copy's link into “Canva draft link”.</p><button type="button" class="pri" data-tpl="${x.k}" style="background:${x.fg};border-color:${x.fg};color:#fff"><i class="ti ti-plus" aria-hidden="true"></i> ${esc(x.btn)}</button>`
+    :`<p class="sm mute">Add the Canva template link under “Template links” below to turn this on.</p>`}</div>`};
+  const T=config.tpl||{};
+  return `<section class="sec"><h2>Templates</h2><div class="tpls">${TPL.map(card).join('')}</div>
+  <details class="tpllinks"><summary>Template links</summary><div class="imp"><p class="sm mute" style="margin:0">Paste each design's <b>template link</b> from Canva (Share, then Template link). A template link gives each person their own new copy; a normal editing link would make everyone work in the same design.</p>
+  ${TPL.map(x=>`<label for="tpl_${x.k}" style="font-weight:600;display:grid;gap:5px">${esc(x.t)}<input id="tpl_${x.k}" type="url" placeholder="https://www.canva.com/design/…" value="${esc(T[x.k]||'')}"></label>`).join('')}
+  <p class="sm" id="tplErr" style="margin:0;color:var(--urg)" role="alert"></p><button class="pri" id="tplSave" type="button">Save template links</button></div></details></section>`;
+}
+function bindTemplates(v){
+  v.addEventListener('click',e=>{if(e.target.closest('#tplSave'))saveTpl()});
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;const u=tplLink(b.dataset.tpl);if(!u)return;const w=window.open(u,'_blank');if(w){try{w.opener=null}catch{}}else location.href=u});
+}
+function saveTpl(){{const T={};let bad='';TPL.forEach(x=>{const val=$('#tpl_'+x.k).value.trim();const pr=tplProblem(val);if(pr&&!bad)bad=`${x.t}: ${pr}`;T[x.k]=val});
+    $('#tplErr').textContent=bad;if(bad)return;config={...config,tpl:T};saveCfg();toast('Template links saved')}
+}
 
 function renderDrafters(){const el=$('#dplList');if(!el)return;const L=drafters();el.innerHTML=L.map(n=>`<div class="ppl"><b>${esc(n)}</b><span class="sm mute">${[...items.values()].filter(a=>a.kind==='article'&&a.draftedBy===n&&a.status!=='Published').length} open</span><button type="button" class="dan" data-drm="${esc(n)}">Remove</button></div>`).join('')||'<p class="none">Nobody yet. Add the first person below.</p>'}
 function renderPeople(){const el=$('#pplList');if(!el)return;const L=config.people||DEF_PEOPLE;el.innerHTML=L.map(n=>`<div class="ppl"><b>${esc(n)}</b><span class="sm mute">${[...items.values()].filter(a=>a.kind==='article'&&a.requestedBy===n&&a.status!=='Published').length} open</span><button type="button" class="dan" data-prm="${esc(n)}">Remove</button></div>`).join('')||'<p class="none">Nobody yet. Add the first person below.</p>'}
