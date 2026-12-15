@@ -231,7 +231,8 @@ const people=()=>{const L=[...(config.people||DEF_PEOPLE)];[...items.values()].f
 
 /* categories */
 const catCol=c=>{const i=config.cats.indexOf(c);return i>=0&&i<8?`var(--c${i})`:'var(--cx)'};
-const catOpts=sel=>`<option value="">No category</option>`+config.cats.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('')+(sel&&!config.cats.includes(sel)?`<option selected>${esc(sel)}</option>`:'');
+const okCat=c=>c&&config.cats.includes(c)?c:'';
+const catOpts=sel=>`<option value="">No category</option>`+config.cats.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
 const opts=(arr,sel)=>arr.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
 const scope=()=>[...items.values()].filter(x=>x.open||x.month===selMonth);
 const arts=()=>scope().filter(x=>x.kind==='article');
@@ -399,7 +400,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-15-redesign';
+const BUILD='2026-12-15-cats';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -414,7 +415,7 @@ function stSel(x){const L=stList(x),v=L.includes(x.status)?x.status:L[0];return 
 function linkList(x){const L=[];const add=(u,l,ic)=>{const s=safeUrl(u);if(s)L.push([s,l,ic])};const R=rawsOf(x);R.forEach((u,i)=>add(u,R.length>1?`Raw ${i+1}`:'Raw','folder'));
   if(x.kind==='post')add(x.canvaLink,'Canva','palette');else{add(x.wpLink,'Draft','pencil');add(x.publishedLink,'Published','world')}return L}
 const links=x=>linkList(x).map(([u,l])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
-const catCell=c=>c?`<span class="cat"><i style="background:${catCol(c)}"></i>${esc(c)}</span>`:'<span class="mute">—</span>';
+const catCell=c=>(c=okCat(c))?`<span class="cat"><i style="background:${catCol(c)}"></i>${esc(c)}</span>`:'<span class="mute">—</span>';
 const nameCell=(n,empty='Not picked up')=>n?esc(n):`<span class="mute">${empty}</span>`;
 const dayLbl=d=>d?(d.slice(0,7)===selMonth?pd(d).toLocaleDateString(undefined,{weekday:'short'})+' '+pd(d).getDate():dShort(d)):'';
 /* fuzzy search */
@@ -503,8 +504,8 @@ function stageChips(L,cur,attr,ST){return `<div class="chips" role="group" aria-
 function viewItem(id){
   const it=items.get(id);if(!it)return;ui.viewing=id;const A=it.kind==='article',d=$('#dlg');
   const linked=A?(it.postId&&items.get(it.postId)):(it.articleId&&items.get(it.articleId));
-  const F=A?[['Author',it.author],['Category',it.category],['Requested by',it.requestedBy],['Drafted by',it.draftedBy||'Not picked up yet'],['Publish date',it.publishDate?fmtD(it.publishDate):'Not set'],['Carousel',it.wantsCarousel?(it.postId?'In Instagram':'Wanted'):'No']]
-    :[['Format',it.format],['Category',it.category],['Created by',it.createdBy||'Not picked up yet'],['Post date',it.date?fmtD(it.date)+(it.time?' · '+it.time:''):'Not scheduled'],['From article',linked?linked.title:'—'],['Requested by',linked?linked.requestedBy:'—']];
+  const F=A?[['Author',it.author],['Category',okCat(it.category)||'No category'],['Requested by',it.requestedBy],['Drafted by',it.draftedBy||'Not picked up yet'],['Publish date',it.publishDate?fmtD(it.publishDate):'Not set'],['Carousel',it.wantsCarousel?(it.postId?'In Instagram':'Wanted'):'No']]
+    :[['Format',it.format],['Category',okCat(it.category)||'No category'],['Created by',it.createdBy||'Not picked up yet'],['Post date',it.date?fmtD(it.date)+(it.time?' · '+it.time:''):'Not scheduled'],['From article',linked?linked.title:'—'],['Requested by',linked?linked.requestedBy:'—']];
   F.push(['Added',`${fmtTs(it.addedAt)}${it.addedAt?', '+new Date(it.addedAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):''} by ${it.addedBy||'someone'}`]);
   if(it.updatedBy)F.push(['Last edited',`${fmtTs(it.updatedAt)} by ${it.updatedBy}`]);
   const L=linkList(it);
@@ -752,9 +753,9 @@ function renderMembers(){
   const L=[...members.entries()].sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
   el.innerHTML=L.map(([id,m])=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(m.name)}${id===uid?' <span class="sm mute">(you)</span>':''}</div><div class="sm mute">${esc(m.email)}${m.joinedAt?' · joined '+esc(fmtTs(m.joinedAt)):''}</div>${isAdmin()&&id!==uid?`<div class="meta"><button class="adv" style="min-height:36px" data-mk="${esc(id)}">${m.admin?'Remove admin':'Make admin'}</button><button class="adv dan" style="min-height:36px" data-rm="${esc(id)}">Remove from hub</button></div>`:''}</div></div>`).join('')||'<p class="mute">Nobody yet.</p>';
 }
-function catRows(L){const cats=[...config.cats];L.forEach(x=>{if(x.category&&!cats.includes(x.category))cats.push(x.category)});
+function catRows(L){const cats=[...config.cats];
   const rows=cats.map(c=>({name:c,n:L.filter(x=>x.category===c).length,col:catCol(c)}));
-  const u=L.filter(x=>!x.category).length;if(u)rows.push({name:'No category',n:u,col:'var(--cx)'});return rows}
+  const u=L.filter(x=>!okCat(x.category)).length;if(u)rows.push({name:'No category',n:u,col:'var(--cx)'});return rows}
 function donut(rows,total){
   const S=240,R=S/2,r=R*.62;let a=-Math.PI/2;
   const pt=(an,rad)=>(R+rad*Math.cos(an)).toFixed(2)+' '+(R+rad*Math.sin(an)).toFixed(2);
@@ -813,7 +814,7 @@ async function runImport(){
     if(k==='wantsCarousel')it.wantsCarousel=yes(v);
     else if(k==='date'){if(dest==='article')it.publishDate=asDate(v);else it.date=asDate(v)}
     else if(k==='time')it.time=v instanceof Date?`${pad(v.getHours())}:${pad(v.getMinutes())}`:String(v).trim().slice(0,5);
-    else if(k==='category'){const c=config.cats.find(c=>c.toLowerCase()===String(v).trim().toLowerCase());it.category=c||String(v).trim()}
+    else if(k==='category'){const lo=String(v).trim().toLowerCase(),C=config.cats;it.category=(lo&&(C.find(c=>c.toLowerCase()===lo)||C.find(c=>c.toLowerCase().startsWith(lo))||C.find(c=>c.toLowerCase().includes(lo))))||''}
     else if(k==='status'){const L=dest==='article'?A_ST:P_ST;const raw=String(v).trim(),fx=Object.keys(LEGACY).find(k=>k.toLowerCase()===raw.toLowerCase());const s=fx?LEGACY[fx]:L.find(s=>s.toLowerCase()===raw.toLowerCase());if(s)it.status=s;else if(yes(v))it.status=dest==='article'?'Published':'Published';else extra.push(`${h}: ${v}`)}
     else if(k==='format'){const f=FORMATS.find(f=>String(v).toLowerCase().includes(f.toLowerCase().split(' ')[0]));if(f)it.format=f}
     else if(k==='urgent')it.urgent=yes(v);
