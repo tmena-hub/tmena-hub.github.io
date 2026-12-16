@@ -60,7 +60,17 @@ input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--li
 #navRow a:hover{color:var(--ink);border-color:color-mix(in srgb,var(--mute) 50%,transparent)}
 #navRow a[aria-current=page]{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,transparent);background:var(--card)}
 #navRow .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:16px;border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-@media(max-width:760px){#navRow{order:3;flex-basis:100%}.top .who{margin-inline-start:auto}}
+#menuBtn{width:40px;height:40px;min-height:40px;padding:0;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--card) 70%,transparent)}
+#menuBtn span{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);position:relative;transition:background .15s}
+#menuBtn span::before,#menuBtn span::after{content:"";position:absolute;left:0;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s}
+#menuBtn span::before{top:-6px}#menuBtn span::after{top:6px}
+.top.open #menuBtn span{background:transparent}.top.open #menuBtn span::before{transform:translateY(6px) rotate(45deg)}.top.open #menuBtn span::after{transform:translateY(-6px) rotate(-45deg)}
+#curSec{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--ink);cursor:pointer;flex:1}
+#curSec .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:16px;border:1px solid rgba(255,255,255,.75)}
+.top:not(.open) #navRow{display:none}.top.open #curSec{display:none}
+.top.open #navRow{animation:navIn .22s ease-out}@keyframes navIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.top.open #navRow{animation:none}}
+@media(max-width:760px){.top.open #navRow{order:3;flex-basis:100%}.top .who{margin-inline-start:auto}}
 .top .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}.top .who button{min-height:36px;font-size:14px;padding:0 12px}
 #banner{background:var(--soft);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}#banner .band{padding-block:9px}
 #view{padding-block:22px 70px}#body{scroll-margin-top:80px}.imp>button{justify-self:start}
@@ -74,6 +84,8 @@ input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--li
 </style>
 <div id="app" hidden>
   <div class="top"><div class="band"><b class="brand" id="teamName">Content hub</b>
+    <button type="button" id="menuBtn" aria-expanded="false" aria-controls="navRow" aria-label="Show sections"><span></span></button>
+    <span id="curSec" aria-hidden="true"></span>
     <nav id="navRow" aria-label="Sections">
       <a href="#overview"><span class="ic" style="background:#efefef;color:#5e5e5e"><i class="ti ti-layout-dashboard" aria-hidden="true"></i></span>Home</a>
       <a href="#articles"><span class="ic" style="background:var(--sec-ab);color:var(--sec-a)"><i class="ti ti-article" aria-hidden="true"></i></span>Articles</a>
@@ -114,6 +126,7 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
 button.sched{min-height:28px;height:28px;font-size:12.5px;padding:0 12px;border-radius:99px;border-color:#ed93b1;color:#993556;background:var(--card)}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:clamp(22px,4vw,44px);display:grid;gap:14px;justify-items:start}.empty .acts{display:flex;flex-wrap:wrap;gap:10px}
 .none{color:var(--mute);font-size:15px;padding:12px 4px;margin:0}.more{display:block;margin:8px auto}
+.pplsel{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mute)}.pplsel select{width:auto;min-height:38px;font-size:14px;font-weight:600;color:var(--ink)}
 .people{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-4px 0 14px}.people .lbl{font-size:13px;color:var(--mute);font-weight:600;margin-inline-end:6px}
 .pb{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14px;background:var(--card)}.pb:hover{border-color:var(--mute)}
 .pb[aria-current=page]{background:var(--acc);border-color:var(--acc);color:var(--acci);font-weight:600}.pb span{margin-inline-start:6px;opacity:.65;font-size:13px}
@@ -384,10 +397,16 @@ function openApp(){$('#gate').hidden=true;$('#app').hidden=false;$('#whoName').t
 $('#switchBtn').addEventListener('click',()=>{if(mode==='firebase'){fb.A.signOut(fb.auth);return}SS.del('hub.session');me='';$('#gName').value='';showGate('demo');$('#gName').focus()});
 
 /* ---------- routing ---------- */
+function setMenu(open){const t=document.querySelector('.top');t.classList.toggle('open',open);$('#menuBtn').setAttribute('aria-expanded',open);$('#menuBtn').setAttribute('aria-label',open?'Hide sections':'Show sections')}
+$('#menuBtn').addEventListener('click',()=>setMenu(!document.querySelector('.top').classList.contains('open')));
+$('#curSec').addEventListener('click',()=>setMenu(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.top.open')&&!$('#dlg').open){setMenu(false);$('#menuBtn').focus()}});
+document.addEventListener('click',e=>{if(document.querySelector('.top.open')&&!e.target.closest('.top'))setMenu(false)});
 const VIEWS=['overview','articles','instagram','analytics','info'];
 function route(){
   let h=location.hash.slice(1);ui.pslug='';if(h.startsWith('articles-')){ui.pslug=h.slice(9);h='articles'}view=VIEWS.includes(h)?h:'overview';
   document.querySelectorAll('#navRow a').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const ca=document.querySelector(`#navRow a[href="#${view}"]`);$('#curSec').innerHTML=ca?ca.innerHTML:'';setMenu(false);
   const cur=today().slice(0,7);
   if(view==='overview'&&selMonth!==cur)setMonth(cur);else render(true);
   window.scrollTo(0,0);
@@ -405,7 +424,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-15-tpl3';
+const BUILD='2026-12-16-menu';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -496,6 +515,7 @@ function bindCommon(v){
     const s=e.target.closest('select[data-stid]');
     if(s){setStage(s.dataset.stid,s.value);return}
     if(e.target.id==='mpY')setMonth(`${e.target.value}-${selMonth.slice(5)}`);
+    if(e.target.id==='pplSel')location.hash=e.target.value;
   });
   v.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-view]'))viewItem(e.target.dataset.view)});
 }
@@ -558,12 +578,12 @@ R.overview={
 };
 
 function peopleNav(){const cp=curPerson(),P=people(),S=arts(),cnt=p=>S.filter(a=>(a.requestedBy||'')===p).length,un=cnt('');
-  const pb=(href,label,n,on)=>`<a class="pb" href="#${href}" ${on?'aria-current="page"':''}>${esc(label)}<span>${n}</span></a>`;
-  return `<nav id="pplNav" class="people" aria-label="Requested by"><span class="lbl">Requested by</span>${pb('articles','Everyone',S.length,cp===null)}${P.map(p=>pb('articles-'+slug(p),p,cnt(p),cp===p)).join('')}${un?pb('articles-not-set','Not set',un,cp===''):''}</nav>`}
+  const o=(val,label,n,on)=>`<option value="${esc(val)}" ${on?'selected':''}>${esc(label)} (${n})</option>`;
+  return `<label id="pplNav" class="pplsel"><span>Requested by</span><select id="pplSel" aria-label="Requested by">${o('articles','Everyone',S.length,cp===null)}${P.map(p=>o('articles-'+slug(p),p,cnt(p),cp===p)).join('')}${un||cp===''?o('articles-not-set','Not set',un,cp===''):''}</select></label>`}
 R.articles={
  shell(){const cp=curPerson();
-  return `<p class="crumb"><i class="ti ti-article" style="color:var(--sec-a)" aria-hidden="true"></i>${cp===null?'Articles · everyone':cp?`Articles requested by ${esc(cp)}`:'Articles with no requester'}</p>`+monthPicker()+peopleNav()+
-  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}<input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></div><div id="body"></div>`},
+  return `<p class="crumb"><i class="ti ti-article" style="color:var(--sec-a)" aria-hidden="true"></i>${cp===null?'Articles · everyone':cp?`Articles requested by ${esc(cp)}`:'Articles with no requester'}</p>`+monthPicker()+
+  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}${peopleNav()}<input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></div><div id="body"></div>`},
  bind(v){
   bindSeg(v,'av',x=>ui.aview=x);
   $('#aq').addEventListener('input',e=>{ui.aq=e.target.value;render()});
