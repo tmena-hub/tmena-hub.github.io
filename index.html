@@ -550,7 +550,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-16-req2';
+const BUILD='2026-12-16-title';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -913,7 +913,7 @@ function postFields(it,L,cur,linked){
   <label for="f_editedBy">Edited by${sel('f_editedBy',drafters(),it.editedBy,'Not picked up yet')}</label>${raw}
   <label for="f_videoLink">Link to video<input id="f_videoLink" type="url" placeholder="https://" value="${esc(it.videoLink)}"></label>${when}${stage}`;
   return `${sw}<label for="f_createdBy">Created by${sel('f_createdBy',drafters(),it.createdBy,'Not picked up yet')}</label>
-  <label for="f_title">What it is<input id="f_title" required value="${esc(it.title)}"></label>
+  <label for="f_title">Title<input id="f_title" required value="${esc(it.title)}"></label>
   <div class="g2"><label for="f_category">Category<select id="f_category">${catOpts(it.category)}</select></label><label for="f_articleId">From article<select id="f_articleId"><option value="">None</option>${arts().map(a=>`<option value="${esc(a.id)}" ${a.id===it.articleId?'selected':''}>${esc(a.title||'Untitled')}</option>`).join('')}${it.articleId&&!arts().some(a=>a.id===it.articleId)&&linked?`<option value="${esc(it.articleId)}" selected>${esc(linked.title||'Untitled')}</option>`:''}</select></label></div>
   ${when}${stage}
   <label for="f_canvaLink">Canva draft link<input id="f_canvaLink" type="url" placeholder="https://www.canva.com/design/…" value="${esc(it.canvaLink)}"></label>${raw}
