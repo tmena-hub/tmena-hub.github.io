@@ -125,6 +125,9 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
 .igt i{font-size:28px}.igt b{display:block;font-size:20px;font-weight:700;color:var(--ink)}.igt small{font-size:13px}.igt:hover{border-color:var(--mute)}.igt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .igt.feed[aria-pressed=true]{background:#fbeaf0;border:2px solid #d4537e;color:#993556}.igt.feed[aria-pressed=true] b{color:#4b1528}
 .igt.stories[aria-pressed=true]{background:#eeedfe;border:2px solid #7f77dd;color:#534ab7}.igt.stories[aria-pressed=true] b{color:#26215c}
+.igt.requests[aria-pressed=true]{background:#fff4f8;border:2px solid #993556;color:#993556}.igt.requests[aria-pressed=true] b{color:#4b1528}
+.rbdg{display:inline-block;background:#d4537e;color:#fff;border-radius:99px;font-size:13px;padding:1px 9px;vertical-align:3px;margin-inline-start:4px}
+.reqwrap tr.ar.car td{background:color-mix(in srgb,#fbeaf0 70%,var(--card))}
 .newb{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600}.newb.car{background:#d4537e;border-color:#d4537e}.newb.vid{background:#ba7517;border-color:#ba7517}.newb.sto{background:#7f77dd;border-color:#7f77dd}
 .sheet.feed tr.ar.car td{background:color-mix(in srgb,#fbeaf0 85%,var(--card))}.sheet.feed tr.ar.vid td{background:color-mix(in srgb,#faeeda 92%,var(--card))}
 .sheet.feed tr.ar.car:hover td{background:#f8dbe6}.sheet.feed tr.ar.vid:hover td{background:#f7e2bf}
@@ -455,7 +458,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-16-feed';
+const BUILD='2026-12-16-req';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -532,7 +535,7 @@ function bindCommon(v){
     const fr=t.closest('[data-fold-row]');if(fr){const k=fr.dataset.foldRow;ui.fold.set(k,!foldOpen(k,fr.dataset.def==='1'));render();return}
     const mo=t.closest('[data-mo]');if(mo){setMonth(mo.dataset.mo);return}
     const g=t.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
-    const jp=t.closest('[data-jump]');if(jp){const [h,st]=jp.dataset.jump.split(':');if(h==='articles')ui.ast=st||'All';else ui.pst=st||'All';if(location.hash==='#'+h)render(true);else location.hash=h;return}
+    const jp=t.closest('[data-jump]');if(jp){const [h,st]=jp.dataset.jump.split(':');if(h==='articles')ui.ast=st||'All';else if(st==='requests'){ui.ig='requests';ui.pst='All'}else ui.pst=st||'All';if(location.hash==='#'+h)render(true);else location.hash=h;return}
     const n=t.closest('[data-new]');if(n){newItem(n.dataset.new,n.dataset.date,n.dataset.fmt);return}
     if(t.closest('[data-ex]')){addExamples();return}
     const more=t.closest('[data-more]');if(more){ui.more.add(more.dataset.more);render();return}
@@ -603,7 +606,7 @@ R.overview={
   const tile=(n,l,bg,bd,fg,jump)=>`<button type="button" class="tile" data-jump="${jump}" style="background:${bg};border-color:${bd};color:${fg}"><b>${n}</b><span>${l}</span></button>`;
   const li=(x,lead)=>`<div class="li" data-view="${esc(x.id)}" tabindex="0" role="button"><span class="d">${lead}</span><b>${esc(x.title||'Untitled')}</b><span class="pill" data-st="${esc(stOf(x))}">${esc(stOf(x))}</span></div>`;
   return `<div class="greet"><h1>${greet()}${first?', '+esc(first):''}</h1><p>${esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))} · here's where things stand</p></div>
-  <div class="tiles">${tile(urgent.length,'urgent','var(--urgs)','#f09595','var(--urg)','articles:All')}${tile(cnt(Aa,'Requested'),'articles requested','var(--s0b)','var(--s0)','var(--s0t)','articles:Requested')}${tile(cnt(Aa,'Drafting'),'articles drafting','var(--s1b)','var(--s1)','var(--s1t)','articles:Drafting')}${tile(cnt(Aa,'Waiting for review'),'articles waiting for review','var(--s2b)','var(--s2)','var(--s2t)','articles:Waiting for review')}${tile(reqs,'carousel requests','var(--sec-ib)','#ed93b1','#72243e','instagram:All')}</div>
+  <div class="tiles">${tile(urgent.length,'urgent','var(--urgs)','#f09595','var(--urg)','articles:All')}${tile(cnt(Aa,'Requested'),'articles requested','var(--s0b)','var(--s0)','var(--s0t)','articles:Requested')}${tile(cnt(Aa,'Drafting'),'articles drafting','var(--s1b)','var(--s1)','var(--s1t)','articles:Drafting')}${tile(cnt(Aa,'Waiting for review'),'articles waiting for review','var(--s2b)','var(--s2)','var(--s2t)','articles:Waiting for review')}${tile(reqs,'carousel requests','var(--sec-ib)','#ed93b1','#72243e','instagram:requests')}</div>
   <div class="cols"><div class="card"><h3 style="color:var(--urg)"><i class="ti ti-alert-circle" aria-hidden="true"></i>Needs attention <span class="mute" style="font-weight:500">${att.length}</span></h3>${att.length?att.slice(0,15).map(({x,why})=>li(x,`<span style="color:var(--urg);font-weight:600">${esc(why)}</span>`)).join(''):'<p class="none" style="padding:12px 14px">All clear.</p>'}</div>
   <div class="card"><h3><i class="ti ti-calendar-week" aria-hidden="true"></i>Due in the next seven days <span class="mute" style="font-weight:500">${soon.length}</span></h3>${soon.length?soon.slice(0,20).map(x=>li(x,esc(dayLbl(dueOf(x))+(x.time?' '+x.time:'')))).join(''):'<p class="none" style="padding:12px 14px">Nothing due this week.</p>'}</div></div>
   ${S.length?'':emptyState()}`;
@@ -643,39 +646,46 @@ R.instagram={
  shell(){const F=ui.ig==='feed';
   return `<p class="crumb"><i class="ti ti-brand-instagram" style="color:var(--sec-i)" aria-hidden="true"></i>Instagram</p>`+monthPicker()+`<div id="igTiles"></div>`+
   (F?`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></div>`
+  :ui.ig==='requests'?`<div class="tool"><input type="search" id="pq" placeholder="Search requests…" value="${esc(ui.pq)}" aria-label="Search carousel requests"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button></div>`
   :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></div>`)+`<div id="body"></div>`},
  bind(v){
   bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'ff',x=>ui.ffmt=x);
   v.addEventListener('click',e=>{const t=e.target.closest('[data-ig]');if(t&&t.dataset.ig!==ui.ig){ui.ig=t.dataset.ig;render(true)}});
   $('#pq').addEventListener('input',e=>{ui.pq=e.target.value;render()});
-  $('#pcopy').addEventListener('click',()=>{const S=ui.ig==='stories';copyTable(posts().filter(p=>S?p.format==='Story':p.format!=='Story').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),S?[['Date','date'],['Time','time'],['Story','title'],['What is it','storyType'],['Stage','status'],['Urgent','urgent'],['Added by','addedBy']]
+  $('#pcopy').addEventListener('click',()=>{const S=ui.ig==='stories';copyTable(posts().filter(p=>ui.ig==='requests'?isReq(p):S?p.format==='Story':p.format!=='Story').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),S?[['Date','date'],['Time','time'],['Story','title'],['What is it','storyType'],['Stage','status'],['Urgent','urgent'],['Added by','addedBy']]
    :[['Date','date'],['Time','time'],['Type','format'],['Title','title'],['What is it','videoType'],['Category','category'],['Created by','createdBy'],['Edited by','editedBy'],['Stage','status'],['Canva draft','canvaLink'],['Video link','videoLink'],['Raw materials','rawLinks'],['Caption','caption'],['Urgent','urgent'],['Added by','addedBy']])});
  },
  body(){
   const all=posts(),feed=all.filter(isFeed),sto=all.filter(p=>p.format==='Story'),inM=p=>p.month===selMonth;
-  const nC=feed.filter(p=>inM(p)&&p.format!=='Video').length,nV=feed.filter(p=>inM(p)&&p.format==='Video').length,nS=sto.filter(inM).length;
+  const nC=feed.filter(p=>inM(p)&&p.format!=='Video'&&!isReq(p)).length,nV=feed.filter(p=>inM(p)&&p.format==='Video').length,nS=sto.filter(inM).length;
   const tile=(k,ic,name,sub)=>`<button type="button" class="igt ${k}" data-ig="${k}" aria-pressed="${ui.ig===k}"><i class="ti ti-${ic}" aria-hidden="true"></i><span><b>${name}</b><small>${sub}</small></span></button>`;
-  const tiles=`<div class="igtiles">${tile('feed','layout-grid','Feed',`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'} this month`)}${tile('stories','device-mobile','Stories',`${nS} stor${nS===1?'y':'ies'} this month`)}</div>`;
+  const R=all.filter(isReq),old=R.length?Math.floor((Date.now()-Math.min(...R.map(artAdded)))/DAY):0;
+  const tiles=`<div class="igtiles">${tile('feed','layout-grid','Feed',`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'} this month`)}${tile('stories','device-mobile','Stories',`${nS} stor${nS===1?'y':'ies'} this month`)}${tile('requests','inbox',`Requests${R.length?` <span class="rbdg">${R.length}</span>`:''}`,R.length?`carousel${R.length===1?'':'s'} to schedule · oldest ${old?old+' day'+(old===1?'':'s')+' ago':'today'}`:'No carousel requests waiting')}</div>`;
   const tl=$('#igTiles');if(tl)tl.innerHTML=tiles;
-  if(!scope().length)return emptyState();
-  return ui.ig==='stories'?storiesBody(sto):feedBody(feed);
+  if(!scope().length&&!R.length)return emptyState();
+  return ui.ig==='stories'?storiesBody(sto):ui.ig==='requests'?reqBody(R):feedBody(feed.filter(p=>!isReq(p)));
  }
 };
 const isFeed=p=>p.format!=='Story';
+const isReq=p=>p.kind==='post'&&p.format==='Carousel'&&p.articleId&&!p.date&&p.status!=='Published';
+const artAdded=p=>{const a=p.articleId&&items.get(p.articleId);return a&&a.addedAt||p.addedAt||0};
 function feedBody(feed){
   if(ui.pview==='cal')return calHtml('post');
   const q=ui.pq,base=feed.filter(p=>(ui.ffmt==='All'||(ui.ffmt==='Video'?p.format==='Video':p.format!=='Video'))&&fuzzy(q,hayOf(p)));
   const chips=stageChips(base,ui.pst,'pst',P_ST);
   const L=ui.pst==='All'?base:base.filter(p=>stOf(p)===ui.pst);
-  const artAdded=p=>{const a=p.articleId&&items.get(p.articleId);return a&&a.addedAt||p.addedAt||0};
-  const reqs=L.filter(p=>p.format==='Carousel'&&p.articleId&&!p.date&&p.status!=='Published').sort((a,b)=>artAdded(a)-artAdded(b));
-  const reqIds=new Set(reqs.map(p=>p.id)),rest=L.filter(p=>!reqIds.has(p.id));
-  const reqBox=reqs.length?`<div class="reqbox"><div class="rh"><i class="ti ti-inbox" aria-hidden="true"></i>Carousel requests <span>· ${reqs.length} from articles, oldest article first, not scheduled yet</span></div><div style="overflow:auto"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:120px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${reqs.map((p,i)=>{const a=items.get(p.articleId);return `<tr class="ar car" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article${a&&a.addedAt?' · added '+esc(dShort(ymd(new Date(a.addedAt)))):''}</span></td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div></div>`:'';
-  if(!rest.length)return chips+reqBox+(reqs.length?'':'<p class="none">Nothing in the feed matches. Try another stage, type or search, or add a carousel or video.</p>');
+  const rest=L;
+  if(!rest.length)return chips+'<p class="none">Nothing in the feed matches. Try another stage, type or search, or add a carousel or video.</p>';
   let k=0;
   const row=(p,show)=>{const V=p.format==='Video';return `<tr class="ar ${V?'vid':'car'} ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${++k}</td><td>${show&&p.date?`<b>${esc(dayLbl(p.date))}</b>`:''}${p.time?` <span class="mute">${esc(p.time)}</span>`:''}${!p.date?'<span class="mute">—</span>':''}</td><td><span class="tyb ${V?'vid':'car'}"><i class="ti ti-${V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${V?'Video':'Carousel'}</span></td><td class="t" title="${esc(p.title||'')}">${p.urgent&&p.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}</td><td>${catCell(p.category)}</td><td>${nameCell(V?p.editedBy:p.createdBy)}</td><td>${stSel(p)}</td><td>${links(p)||'<span class="mute">—</span>'}</td></tr>`};
   const rows=weekRows(rest,{dateOf:p=>p.date||'',sort:(a,b)=>((a.date||'9999')+(a.time||'99')).localeCompare((b.date||'9999')+(b.time||'99'))||(a.addedAt||0)-(b.addedAt||0),row,cols:8,noun:'post',key:'p',earlyTitle:'From earlier months, not published yet',noDateTitle:'No date yet'});
-  return chips+reqBox+`<div class="sheetwrap"><table class="sheet feed"><colgroup><col style="width:54px"><col style="width:108px"><col style="width:112px"><col style="width:30%"><col style="width:128px"><col style="width:110px"><col style="width:180px"><col style="width:170px"></colgroup><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Post</th><th>Category</th><th>By</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return chips+`<div class="sheetwrap"><table class="sheet feed"><colgroup><col style="width:54px"><col style="width:108px"><col style="width:112px"><col style="width:30%"><col style="width:128px"><col style="width:110px"><col style="width:180px"><col style="width:170px"></colgroup><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Post</th><th>Category</th><th>By</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function reqBody(R){
+  const q=ui.pq,L=R.filter(p=>fuzzy(q,hayOf(p))).sort((a,b)=>artAdded(a)-artAdded(b));
+  if(!R.length)return `<div class="empty"><h2>No carousel requests waiting</h2><p class="mute" style="margin:0;max-width:60ch">When someone ticks “Turn this into an Instagram carousel” on an article, it lands here until it gets a post date. Once it's scheduled, it moves into the Feed.</p></div>`;
+  if(!L.length)return '<p class="none">No requests match that search.</p>';
+  return `<p class="sm mute" style="margin:0 0 10px">Carousels requested from articles, oldest article first. Press Schedule to give one a post date and it moves into the Feed.</p><div class="sheetwrap reqwrap"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:120px"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:130px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Waiting</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${L.map((p,i)=>{const a=items.get(p.articleId),ad=artAdded(p),dd=ad?Math.floor((Date.now()-ad)/DAY):0;return `<tr class="ar car" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article</span></td><td class="${dd>=7?'late':''}">${ad?(dd?dd+' day'+(dd===1?'':'s'):'Today'):'—'}</td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function storiesBody(sto){
   const q=ui.pq,L=sto.filter(p=>fuzzy(q,hayOf(p)));
@@ -852,7 +862,7 @@ function edit(id,fresh,focusId){
 }
 async function planCarousel(aid,quiet){const a=items.get(aid);if(!a||a.postId)return;
   const p={id:uid(),kind:'post',format:'Carousel',status:'Drafting',title:a.title,category:a.category||'',caption:a.caption||'',articleId:a.id,date:'',canvaLink:'',requestedBy:a.requestedBy||'',example:!!a.example};
-  await save(p);await save({...items.get(aid),postId:p.id,wantsCarousel:true});if(!quiet)toast(`Carousel for “${a.title||'this article'}” added to Instagram under No date yet`,'Open',()=>goItem(p.id))}
+  await save(p);await save({...items.get(aid),postId:p.id,wantsCarousel:true});if(!quiet)toast(`Carousel for “${a.title||'this article'}” added to Instagram Requests`,'Open',()=>{ui.ig='requests';goItem(p.id)})}
 
 function pwPanel(){
   if(mode==='firebase'){
