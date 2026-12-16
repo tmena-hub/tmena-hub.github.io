@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Content hub</title>
 <meta name="claude:search" content="A shared editorial content hub for a magazine's social and web team. People sign in with their email and a team password, track article requests through stages from requested to published, plan Instagram carousels and stories week by week with Canva links, see calendars, flag urgent items, read how-to guides, and view monthly category analytics. Clean white editorial tool like a lightweight Airtable.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,8 +92,9 @@ input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--li
       <a href="#instagram"><span class="ic" style="background:var(--sec-ib);color:var(--sec-i)"><i class="ti ti-brand-instagram" aria-hidden="true"></i></span>Instagram</a>
       <a href="#analytics"><span class="ic" style="background:var(--sec-nb);color:var(--sec-n)"><i class="ti ti-chart-donut" aria-hidden="true"></i></span>Analytics</a>
       <a href="#info"><span class="ic" style="background:#faeeda;color:#854f0b"><i class="ti ti-settings" aria-hidden="true"></i></span>Guides &amp; settings</a>
+      <button type="button" class="mso" onclick="document.getElementById('switchBtn').click()">Sign out</button>
     </nav>
-    <span class="who"><span id="whoName"></span><button id="switchBtn" type="button">Sign out</button></span></div></div>
+    <span class="who"><span id="whoName"></span><button id="switchBtn" type="button">Sign out</button><span class="avi" id="whoInit" aria-hidden="true"></span></span></div></div>
   <div id="banner" hidden><div class="band" id="bannerText"></div></div>
   <main id="view" class="band"></main>
 </div>
@@ -219,6 +220,97 @@ dialog fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}dialog legend{f
 dialog .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:6px}dialog .foot .l{margin-inline-end:auto}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:14px;align-items:center;z-index:30;max-width:calc(100% - 32px);box-shadow:0 10px 30px -12px rgb(0 0 0/.4)}
 #toast button{min-height:38px;background:transparent;color:inherit;border-color:currentColor}
+</style>
+<style>
+.avi,.mso,.mfilt,.mm,.mc{display:none}.adds{display:contents}
+@media(max-width:640px){
+ body{font-size:15px}
+ .band{padding-inline:12px}
+ #view{padding-block:12px calc(96px + env(safe-area-inset-bottom))}
+ .top .band{padding-block:8px;gap:8px;flex-wrap:wrap}
+ .brand,#whoName,#switchBtn{display:none}
+ .avi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eeedfe;color:#3c3489;font-weight:700;font-size:13px}
+ #menuBtn{width:34px;height:34px;min-height:34px;border-radius:9px}
+ #curSec{font-size:15px}#curSec .ic{width:24px;height:24px;font-size:14px;border-radius:7px}
+ .top.open #navRow{order:3;flex-basis:100%;flex-direction:column;gap:4px;overflow:visible}
+ .top.open #navRow a{min-height:40px;font-size:15px}
+ .top.open .mso{display:block;min-height:40px;text-align:left;font-size:15px;font-weight:600;color:var(--mute)}
+ #banner .band{font-size:13px;padding-block:6px}
+ .crumb{display:none}
+ .mp{gap:6px 8px;margin-bottom:10px}.mp h1{font-size:22px;margin-inline-end:auto}
+ .mp select{min-height:32px;min-width:0;font-size:14px;padding:2px 6px}
+ .months{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .months button{min-height:30px;min-width:40px;padding:0 10px;font-size:13px;flex:none;border-radius:99px}
+ .mp .link{font-size:13px;min-height:30px}
+ .tool{gap:6px;margin-bottom:8px;flex-wrap:wrap}
+ .tool input[type=search]{flex:1;min-width:0;width:auto;min-height:36px;font-size:15px;padding:6px 10px}
+ .tool .grow,#acopy,#pcopy{display:none}
+ .tool .seg,.tool #acat,.chips{display:none}
+ body.mf .tool .seg,body.mf .tool #acat{display:inline-flex}
+ body.mf .chips{display:flex}
+ body.mf .tool #acat{width:100%}
+ .mfilt{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;font-size:14px}
+ body.mf .mfilt{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ .tool .seg button{min-height:32px;font-size:13px;padding:0 10px}
+ .pplsel span{display:none}.pplsel select{min-height:36px;font-size:14px;max-width:44vw}
+ .chips{gap:4px;margin-bottom:8px}.chips button{min-height:28px;font-size:12px;padding:0 9px}
+ .adds{display:flex;gap:8px;position:fixed;z-index:5;right:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .adds button{min-height:44px;border-radius:99px;padding:0 16px;font-size:14px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+ /* sheets become two-line rows */
+ .sheetwrap{overflow:visible;border-radius:10px}
+ table.sheet{display:block;min-width:0!important;width:100%;table-layout:auto;font-size:13px}
+ .sheet colgroup,.sheet thead{display:none}
+ .sheet tbody,.sheet tr{display:block}
+ .sheet tr.ar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);border-left:4px solid var(--s0)}
+ .sheet tr.ar[data-st="Drafting"]{border-left-color:var(--s1)}.sheet tr.ar[data-st="Waiting for review"]{border-left-color:var(--s2)}.sheet tr.ar[data-st="Ready"]{border-left-color:var(--s3)}.sheet tr.ar[data-st="Published"]{border-left-color:var(--s4)}
+ .sheet tr.ar td{display:none;padding:0;border:0!important;height:auto;background:transparent!important}
+ .sheet tr.ar td.t{display:block;white-space:normal;overflow:visible;font-size:14px;line-height:1.3}
+ .sheet tr.ar td.stc,.sheet tr.ar td.scc{display:block}
+ .sheet tr.ar td.scc{grid-column:1/-1;margin-top:6px}
+ .sheet tr.ar td.t .tag{display:none}
+ .mm{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm.late{color:var(--urg);font-weight:600}
+ .mm b{font-weight:700}
+ select.st{height:28px;min-height:28px;font-size:12px;padding:0 22px 0 8px;max-width:150px;width:auto}
+ .sheet tr.wk td{display:block;padding:7px 10px;font-size:13px}
+ .sheet tr.nrow td,.sheet tr:not(.ar):not(.wk) td{display:block;height:auto;padding:8px 10px}
+ .sheet tr.ar.urg{background:var(--urgs)}
+ .sheet.feed tr.ar.car{background:#fbeaf0}.sheet.feed tr.ar.vid{background:#faeeda}
+ .sheet.feed tr.ar.car .mm b{color:#993556}.sheet.feed tr.ar.vid .mm b{color:#854f0b}
+ .reqwrap tr.ar.car{background:#fdf3f7}
+ /* home */
+ .greet h1{font-size:22px}.greet p{font-size:13px}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 16px}
+ .tile{padding:8px 9px;border-radius:11px}.tile b{font-size:22px}.tile span{font-size:11px;line-height:1.2}
+ .stat{padding:9px 10px}.stat b{font-size:22px}.stat span{font-size:12px}
+ .cols{gap:12px}
+ .card>h3{font-size:13px;padding:8px 12px}
+ .li{padding:8px 12px;font-size:13px;gap:8px}.li .d{width:auto;min-width:46px;font-size:12px}
+ .pill{font-size:11px;padding:1px 7px}
+ /* instagram switch */
+ #igTiles .igtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+ #igTiles .igt{border:0;border-radius:0;padding:8px 4px;justify-content:center;gap:0;border-inline-start:1px solid var(--line)}
+ #igTiles .igt:first-child{border-inline-start:0}
+ #igTiles .igt i,#igTiles .igt small{display:none}
+ #igTiles .igt b{font-size:13px;font-weight:700;color:inherit}
+ .mc{display:inline;font-style:normal;font-weight:500;opacity:.75}
+ .rbdg{font-size:11px;padding:0 6px;vertical-align:1px}
+ /* stories: swipe through the week */
+ .swk{border-radius:10px;margin-bottom:10px}.swh{font-size:13px;padding:7px 10px}
+ .sgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+ .sday{flex:none;width:40%;min-height:110px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;border-top:0;border-inline-start:1px solid var(--line);scroll-snap-align:start;padding:6px;gap:4px}
+ .sday:first-child{border-inline-start:0}.sday .dn{width:auto;font-size:11px}.sday .dn b{font-size:13px}
+ .sc{font-size:12px;padding:5px 7px}
+ .slegend{font-size:12px;gap:4px 10px}
+ /* pop-ups fill the screen */
+ dialog{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0}
+ dialog form{padding:14px 14px calc(18px + env(safe-area-inset-bottom));gap:12px}
+ dialog h2{font-size:20px}dialog label,dialog legend{font-size:14px}
+ .vw .vh h2{font-size:19px}.vw .grid{padding:10px;gap:10px}
+ .sec>h2{font-size:20px}
+ h1{font-size:24px}
+ #toast{left:12px;right:12px;transform:none;max-width:none;bottom:calc(72px + env(safe-area-inset-bottom));font-size:14px;padding:9px 10px 9px 14px;gap:10px}
+ #toast button{min-height:34px;flex:none}
+}
 </style>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast" hidden role="status"></div>
@@ -427,7 +519,7 @@ $('#gateForm').addEventListener('submit',async e=>{
   }catch(x){pending=null;$('#gErr').textContent=errMsg(x)}
   if(gmode===m0){b.disabled=false;b.textContent=lbl}
 });
-function openApp(){$('#gate').hidden=true;$('#app').hidden=false;$('#whoName').textContent='Signed in as '+me;$('#switchBtn').textContent=mode==='firebase'?'Sign out':'Switch person';route()}
+function openApp(){$('#gate').hidden=true;$('#app').hidden=false;$('#whoName').textContent='Signed in as '+me;$('#whoInit').textContent=(String(me||'?').trim()[0]||'?').toUpperCase();$('#switchBtn').textContent=mode==='firebase'?'Sign out':'Switch person';route()}
 $('#switchBtn').addEventListener('click',()=>{if(mode==='firebase'){fb.A.signOut(fb.auth);return}SS.del('hub.session');me='';$('#gName').value='';showGate('demo');$('#gName').focus()});
 
 /* ---------- routing ---------- */
@@ -458,7 +550,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-16-req';
+const BUILD='2026-12-16-phone';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -532,6 +624,7 @@ function bindCommon(v){
   v.addEventListener('click',e=>{
     const t=e.target;
     if(t.closest('a.lk,select'))return;
+    if(t.closest('.mfilt')){document.body.classList.toggle('mf');return}
     const fr=t.closest('[data-fold-row]');if(fr){const k=fr.dataset.foldRow;ui.fold.set(k,!foldOpen(k,fr.dataset.def==='1'));render();return}
     const mo=t.closest('[data-mo]');if(mo){setMonth(mo.dataset.mo);return}
     const g=t.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
@@ -619,7 +712,7 @@ function peopleNav(){const cp=curPerson(),P=people(),S=arts(),cnt=p=>S.filter(a=
 R.articles={
  shell(){const cp=curPerson();
   return `<p class="crumb"><i class="ti ti-article" style="color:var(--sec-a)" aria-hidden="true"></i>${cp===null?'Articles · everyone':cp?`Articles requested by ${esc(cp)}`:'Articles with no requester'}</p>`+monthPicker()+
-  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}${peopleNav()}<input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></div><div id="body"></div>`},
+  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}${peopleNav()}<input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><span class="adds"><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div><div id="body"></div>`},
  bind(v){
   bindSeg(v,'av',x=>ui.aview=x);
   $('#aq').addEventListener('input',e=>{ui.aq=e.target.value;render()});
@@ -636,7 +729,7 @@ R.articles={
   if(!L.length)return chips+'<p class="none">No articles match. Try another stage or search, or add a new article.</p>';
   const order=new Map([...arts()].sort((a,b)=>(a.addedAt||0)-(b.addedAt||0)).map((a,i)=>[a.id,i+1]));
   const q=ui.aq;
-  const row=(a,show)=>{const late=isLate(a);return `<tr class="ar ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-view="${esc(a.id)}" tabindex="0"><td>${order.get(a.id)||''}</td><td class="t" title="${esc(a.title||'')}">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(a.title||'Untitled',q)}${a.wantsCarousel?'<span class="tag pk">Carousel</span>':''}</td><td>${catCell(a.category)}</td><td>${nameCell(a.requestedBy,'Not set')}</td><td>${nameCell(a.draftedBy)}</td><td class="${late?'late':''}">${a.publishDate?esc(dShort(a.publishDate)):'<span class="mute">—</span>'}${late?' · overdue':''}</td><td>${stSel(a)}</td><td>${links(a)||'<span class="mute">—</span>'}</td></tr>`};
+  const row=(a,show)=>{const late=isLate(a);return `<tr class="ar ${a.urgent&&a.status!=='Published'?'urg':''}" data-st="${esc(stOf(a))}" data-view="${esc(a.id)}" tabindex="0"><td>${order.get(a.id)||''}</td><td class="t" title="${esc(a.title||'')}">${a.urgent&&a.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(a.title||'Untitled',q)}${a.wantsCarousel?'<span class="tag pk">Carousel</span>':''}<div class="mm">${esc([a.publishDate?dShort(a.publishDate)+(late?' · overdue':''):'No date',[a.requestedBy,a.draftedBy].filter(Boolean).join(' → ')||'',okCat(a.category)].filter(Boolean).join(' · '))}</div></td><td>${catCell(a.category)}</td><td>${nameCell(a.requestedBy,'Not set')}</td><td>${nameCell(a.draftedBy)}</td><td class="${late?'late':''}">${a.publishDate?esc(dShort(a.publishDate)):'<span class="mute">—</span>'}${late?' · overdue':''}</td><td class="stc">${stSel(a)}</td><td>${links(a)||'<span class="mute">—</span>'}</td></tr>`};
   const rows=weekRows(L,{dateOf:a=>a.publishDate||'',sort:(a,b)=>(a.addedAt||0)-(b.addedAt||0),row,cols:8,noun:'article',key:'a',earlyTitle:'From earlier months',noDateTitle:'No publish date yet'});
   return chips+`<div class="sheetwrap"><table class="sheet"><colgroup><col style="width:54px"><col style="width:31%"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:200px"></colgroup><thead><tr><th>#</th><th>Article</th><th>Category</th><th>Requested by</th><th>Drafted by</th><th>Publish</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
  }
@@ -645,9 +738,9 @@ R.articles={
 R.instagram={
  shell(){const F=ui.ig==='feed';
   return `<p class="crumb"><i class="ti ti-brand-instagram" style="color:var(--sec-i)" aria-hidden="true"></i>Instagram</p>`+monthPicker()+`<div id="igTiles"></div>`+
-  (F?`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></div>`
+  (F?`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div>`
   :ui.ig==='requests'?`<div class="tool"><input type="search" id="pq" placeholder="Search requests…" value="${esc(ui.pq)}" aria-label="Search carousel requests"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button></div>`
-  :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></div>`)+`<div id="body"></div>`},
+  :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></span></div>`)+`<div id="body"></div>`},
  bind(v){
   bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'ff',x=>ui.ffmt=x);
   v.addEventListener('click',e=>{const t=e.target.closest('[data-ig]');if(t&&t.dataset.ig!==ui.ig){ui.ig=t.dataset.ig;render(true)}});
@@ -658,9 +751,9 @@ R.instagram={
  body(){
   const all=posts(),feed=all.filter(isFeed),sto=all.filter(p=>p.format==='Story'),inM=p=>p.month===selMonth;
   const nC=feed.filter(p=>inM(p)&&p.format!=='Video'&&!isReq(p)).length,nV=feed.filter(p=>inM(p)&&p.format==='Video').length,nS=sto.filter(inM).length;
-  const tile=(k,ic,name,sub)=>`<button type="button" class="igt ${k}" data-ig="${k}" aria-pressed="${ui.ig===k}"><i class="ti ti-${ic}" aria-hidden="true"></i><span><b>${name}</b><small>${sub}</small></span></button>`;
+  const tile=(k,ic,name,sub,mc='')=>`<button type="button" class="igt ${k}" data-ig="${k}" aria-pressed="${ui.ig===k}"><i class="ti ti-${ic}" aria-hidden="true"></i><span><b>${name}${mc!==''?`<em class="mc"> ${mc}</em>`:''}</b><small>${sub}</small></span></button>`;
   const R=all.filter(isReq),old=R.length?Math.floor((Date.now()-Math.min(...R.map(artAdded)))/DAY):0;
-  const tiles=`<div class="igtiles">${tile('feed','layout-grid','Feed',`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'} this month`)}${tile('stories','device-mobile','Stories',`${nS} stor${nS===1?'y':'ies'} this month`)}${tile('requests','inbox',`Requests${R.length?` <span class="rbdg">${R.length}</span>`:''}`,R.length?`carousel${R.length===1?'':'s'} to schedule · oldest ${old?old+' day'+(old===1?'':'s')+' ago':'today'}`:'No carousel requests waiting')}</div>`;
+  const tiles=`<div class="igtiles">${tile('feed','layout-grid','Feed',`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'} this month`,nC+nV)}${tile('stories','device-mobile','Stories',`${nS} stor${nS===1?'y':'ies'} this month`,nS)}${tile('requests','inbox',`Requests${R.length?` <span class="rbdg">${R.length}</span>`:''}`,R.length?`carousel${R.length===1?'':'s'} to schedule · oldest ${old?old+' day'+(old===1?'':'s')+' ago':'today'}`:'No carousel requests waiting')}</div>`;
   const tl=$('#igTiles');if(tl)tl.innerHTML=tiles;
   if(!scope().length&&!R.length)return emptyState();
   return ui.ig==='stories'?storiesBody(sto):ui.ig==='requests'?reqBody(R):feedBody(feed.filter(p=>!isReq(p)));
@@ -677,7 +770,7 @@ function feedBody(feed){
   const rest=L;
   if(!rest.length)return chips+'<p class="none">Nothing in the feed matches. Try another stage, type or search, or add a carousel or video.</p>';
   let k=0;
-  const row=(p,show)=>{const V=p.format==='Video';return `<tr class="ar ${V?'vid':'car'} ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${++k}</td><td>${show&&p.date?`<b>${esc(dayLbl(p.date))}</b>`:''}${p.time?` <span class="mute">${esc(p.time)}</span>`:''}${!p.date?'<span class="mute">—</span>':''}</td><td><span class="tyb ${V?'vid':'car'}"><i class="ti ti-${V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${V?'Video':'Carousel'}</span></td><td class="t" title="${esc(p.title||'')}">${p.urgent&&p.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}</td><td>${catCell(p.category)}</td><td>${nameCell(V?p.editedBy:p.createdBy)}</td><td>${stSel(p)}</td><td>${links(p)||'<span class="mute">—</span>'}</td></tr>`};
+  const row=(p,show)=>{const V=p.format==='Video';return `<tr class="ar ${V?'vid':'car'} ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${++k}</td><td>${show&&p.date?`<b>${esc(dayLbl(p.date))}</b>`:''}${p.time?` <span class="mute">${esc(p.time)}</span>`:''}${!p.date?'<span class="mute">—</span>':''}</td><td><span class="tyb ${V?'vid':'car'}"><i class="ti ti-${V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${V?'Video':'Carousel'}</span></td><td class="t" title="${esc(p.title||'')}">${p.urgent&&p.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}<div class="mm"><b>${V?'Video':'Carousel'}</b>${esc([p.date?dShort(p.date)+(p.time?', '+p.time:''):'No date',V?p.videoType:'',V?p.editedBy:p.createdBy].filter(Boolean).map(x=>' · '+x).join(''))}</div></td><td>${catCell(p.category)}</td><td>${nameCell(V?p.editedBy:p.createdBy)}</td><td class="stc">${stSel(p)}</td><td>${links(p)||'<span class="mute">—</span>'}</td></tr>`};
   const rows=weekRows(rest,{dateOf:p=>p.date||'',sort:(a,b)=>((a.date||'9999')+(a.time||'99')).localeCompare((b.date||'9999')+(b.time||'99'))||(a.addedAt||0)-(b.addedAt||0),row,cols:8,noun:'post',key:'p',earlyTitle:'From earlier months, not published yet',noDateTitle:'No date yet'});
   return chips+`<div class="sheetwrap"><table class="sheet feed"><colgroup><col style="width:54px"><col style="width:108px"><col style="width:112px"><col style="width:30%"><col style="width:128px"><col style="width:110px"><col style="width:180px"><col style="width:170px"></colgroup><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Post</th><th>Category</th><th>By</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -685,7 +778,7 @@ function reqBody(R){
   const q=ui.pq,L=R.filter(p=>fuzzy(q,hayOf(p))).sort((a,b)=>artAdded(a)-artAdded(b));
   if(!R.length)return `<div class="empty"><h2>No carousel requests waiting</h2><p class="mute" style="margin:0;max-width:60ch">When someone ticks “Turn this into an Instagram carousel” on an article, it lands here until it gets a post date. Once it's scheduled, it moves into the Feed.</p></div>`;
   if(!L.length)return '<p class="none">No requests match that search.</p>';
-  return `<p class="sm mute" style="margin:0 0 10px">Carousels requested from articles, oldest article first. Press Schedule to give one a post date and it moves into the Feed.</p><div class="sheetwrap reqwrap"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:120px"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:130px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Waiting</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${L.map((p,i)=>{const a=items.get(p.articleId),ad=artAdded(p),dd=ad?Math.floor((Date.now()-ad)/DAY):0;return `<tr class="ar car" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article</span></td><td class="${dd>=7?'late':''}">${ad?(dd?dd+' day'+(dd===1?'':'s'):'Today'):'—'}</td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div>`;
+  return `<p class="sm mute" style="margin:0 0 10px">Carousels requested from articles, oldest article first. Press Schedule to give one a post date and it moves into the Feed.</p><div class="sheetwrap reqwrap"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:120px"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:130px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Waiting</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${L.map((p,i)=>{const a=items.get(p.articleId),ad=artAdded(p),dd=ad?Math.floor((Date.now()-ad)/DAY):0;return `<tr class="ar car" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article</span><div class="mm ${dd>=7?'late':''}">${esc(['Waiting '+(ad?(dd?dd+' day'+(dd===1?'':'s'):'since today'):'—'),a&&a.requestedBy?'requested by '+a.requestedBy:''].filter(Boolean).join(' · '))}</div></td><td class="${dd>=7?'late':''}">${ad?(dd?dd+' day'+(dd===1?'':'s'):'Today'):'—'}</td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td class="stc">${stSel(p)}</td><td class="scc"><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function storiesBody(sto){
   const q=ui.pq,L=sto.filter(p=>fuzzy(q,hayOf(p)));
