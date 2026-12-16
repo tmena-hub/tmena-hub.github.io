@@ -550,7 +550,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-16-phone';
+const BUILD='2026-12-16-req2';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -691,7 +691,7 @@ R.overview={
   const first=String(me||'').split(' ')[0];
   const cnt=(L,s)=>L.filter(x=>stOf(x)===s).length;
   const urgent=S.filter(x=>x.urgent&&x.status!=='Published');
-  const reqs=P.filter(p=>p.articleId&&!p.date&&p.status!=='Published').length;
+  const reqs=P.filter(p=>isReq(p)).length;
   const soon=S.filter(x=>{const d=dueOf(x);return d&&d>=t&&d<=w&&x.status!=='Published'}).sort((a,b)=>(dueOf(a)+(a.time||'')).localeCompare(dueOf(b)+(b.time||'')));
   const seen=new Set(),att=[];const addA=(x,why)=>{if(!seen.has(x.id)){seen.add(x.id);att.push({x,why})}};
   urgent.forEach(x=>addA(x,'Urgent'));S.filter(isLate).forEach(x=>addA(x,'Overdue'));
@@ -760,7 +760,7 @@ R.instagram={
  }
 };
 const isFeed=p=>p.format!=='Story';
-const isReq=p=>p.kind==='post'&&p.format==='Carousel'&&p.articleId&&!p.date&&p.status!=='Published';
+const isReq=p=>p.kind==='post'&&p.format==='Carousel'&&!!p.articleId&&!p.date;
 const artAdded=p=>{const a=p.articleId&&items.get(p.articleId);return a&&a.addedAt||p.addedAt||0};
 function feedBody(feed){
   if(ui.pview==='cal')return calHtml('post');
@@ -812,7 +812,7 @@ R.analytics={
   return `<div class="sechead" style="background:var(--sec-ab);color:#085041"><i class="ti ti-article" aria-hidden="true"></i>Articles</div>
   ${grid(stat(MA.filter(x=>x.status==='Published').length,'published in '+mShort(selMonth))+stat(Aa.filter(x=>x.status==='Waiting for review').length,'waiting for review now',1)+stat(Aa.filter(x=>x.status==='Requested').length,'requested, not started')+stat(Aa.filter(x=>x.status==='Drafting').length,'drafting now'))}
   <div class="sechead" style="background:var(--sec-ib);color:#72243e"><i class="ti ti-brand-instagram" aria-hidden="true"></i>Instagram</div>
-  ${grid(stat(M.filter(x=>isC(x)&&x.status==='Published').length,'carousels posted in '+mShort(selMonth))+stat(M.filter(x=>isV(x)&&x.status==='Published').length,'videos posted')+stat(M.filter(x=>isS(x)&&x.status==='Published').length,'stories posted')+stat(S.filter(x=>x.kind==='post'&&x.status==='Waiting for review').length,'waiting for review now',1)+stat(S.filter(x=>x.kind==='post'&&x.articleId&&!x.date&&x.status!=='Published').length,'carousel requests'))}
+  ${grid(stat(M.filter(x=>isC(x)&&x.status==='Published').length,'carousels posted in '+mShort(selMonth))+stat(M.filter(x=>isV(x)&&x.status==='Published').length,'videos posted')+stat(M.filter(x=>isS(x)&&x.status==='Published').length,'stories posted')+stat(S.filter(x=>x.kind==='post'&&x.status==='Waiting for review').length,'waiting for review now',1)+stat(S.filter(isReq).length,'carousel requests'))}
   <div class="sechead" style="background:var(--sec-nb);color:#3c3489"><i class="ti ti-chart-donut" aria-hidden="true"></i>Categories<span style="flex:1"></span>${['All','WordPress','Instagram'].map(p=>`<button type="button" data-pl="${p}" aria-pressed="${p===ui.plat}" style="min-height:32px;font-size:13px;${p===ui.plat?'background:#3c3489;color:#fff;border-color:#3c3489':''}">${p==='All'?'Articles and feed':p==='WordPress'?'Articles':'Feed'}</button>`).join('')}</div>
   <h2 style="font-size:20px;margin:0 0 12px;max-width:44ch">${esc(head)}</h2>
   <div class="ana"><div>${tot?donut(rows,tot):'<p class="mute">Nothing to chart yet.</p>'}</div><div><p class="sm mute" style="margin:0 0 8px">Everything planned or published for ${esc(mLabel(selMonth))}. The thin line marks an even split across ${n} categories; “Grow” is under half an even share, “Heavy” over 1.6×.</p>${bars(rows,tot)}</div></div>`;
