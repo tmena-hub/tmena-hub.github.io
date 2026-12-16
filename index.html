@@ -120,6 +120,33 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
 .ub{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--urg);border-radius:4px;padding:1px 6px;margin-inline-end:7px;vertical-align:1px}
 .sdot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;background:var(--s0);border:1px solid var(--s0)}
 .sdot[data-st="Drafting"]{background:var(--s1);border-color:var(--s1)}.sdot[data-st="Waiting for review"]{background:var(--s2);border-color:var(--s2)}.sdot[data-st="Ready"]{background:var(--s3);border-color:var(--s3)}.sdot[data-st="Published"]{background:var(--s4);border-color:var(--s4)}.sdot[data-st="Requested"]{background:var(--s0b)}
+.igtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:0 0 16px}
+.igt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.igt i{font-size:28px}.igt b{display:block;font-size:20px;font-weight:700;color:var(--ink)}.igt small{font-size:13px}.igt:hover{border-color:var(--mute)}.igt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.igt.feed[aria-pressed=true]{background:#fbeaf0;border:2px solid #d4537e;color:#993556}.igt.feed[aria-pressed=true] b{color:#4b1528}
+.igt.stories[aria-pressed=true]{background:#eeedfe;border:2px solid #7f77dd;color:#534ab7}.igt.stories[aria-pressed=true] b{color:#26215c}
+.newb{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600}.newb.car{background:#d4537e;border-color:#d4537e}.newb.vid{background:#ba7517;border-color:#ba7517}.newb.sto{background:#7f77dd;border-color:#7f77dd}
+.sheet.feed tr.ar.car td{background:color-mix(in srgb,#fbeaf0 85%,var(--card))}.sheet.feed tr.ar.vid td{background:color-mix(in srgb,#faeeda 92%,var(--card))}
+.sheet.feed tr.ar.car:hover td{background:#f8dbe6}.sheet.feed tr.ar.vid:hover td{background:#f7e2bf}
+.sheet.feed tr.ar.car td:nth-child(n+2){border-bottom-color:#f4c0d1}.sheet.feed tr.ar.vid td:nth-child(n+2){border-bottom-color:#fac775}
+.tyb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff}.tyb.car{background:#d4537e}.tyb.vid{background:#ba7517}
+.tag.am{background:#faeeda;color:#633806;border:1px solid #fac775}
+.slegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:0 0 10px;align-items:center}.slegend span{display:inline-flex;align-items:center;gap:6px}
+.swk{border:1px solid color-mix(in srgb,var(--wc) 30%,var(--line));border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--card)}
+.swh{padding:9px 14px;font-weight:700;font-size:14px;color:color-mix(in srgb,var(--wc) 75%,var(--ink));background:color-mix(in srgb,var(--wc) 11%,var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.swh .sub{font-weight:500;opacity:.8;margin-inline-start:6px}.swh .now{font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--wc) 22%,var(--card));margin-inline-start:8px}
+.sgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.sday{min-height:150px;padding:8px;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}.sday:first-child{border-inline-start:0}
+.sday:hover{background:var(--soft)}.sday.out{background:var(--soft);opacity:.55}.sday .dn{font-size:12px;color:var(--mute)}.sday .dn b{font-size:15px;color:var(--ink);margin-inline-start:2px}
+.sday.today .dn b{background:var(--acc);color:var(--acci);border-radius:99px;padding:0 7px}
+.sday .addh{margin-top:auto;font-size:12px;color:var(--mute);opacity:0}.sday:hover .addh{opacity:1}
+.sc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;padding:7px 9px;border-radius:9px;font-size:13px;line-height:1.25;border:1px solid var(--s0);background:var(--s0b);color:var(--s0t)}
+.sc[data-st="Drafting"]{border-color:var(--s1);background:var(--s1b);color:var(--s1t)}.sc[data-st="Waiting for review"]{border-color:var(--s2);background:var(--s2b);color:var(--s2t)}.sc[data-st="Ready"]{border-color:var(--s3);background:var(--s3b);color:var(--s3t)}.sc[data-st="Published"]{border-color:var(--s4);background:var(--s4b);color:var(--s4t)}
+.sc .nm{font-weight:600;overflow-wrap:anywhere}.sc .tm{font-size:11px;font-weight:700;opacity:.8}.sc .ty{font-size:11px;opacity:.85}.sc .ub{margin:0}.sc:focus-visible{outline:3px solid var(--acc)}
+.snod{display:flex;flex-wrap:wrap;gap:8px;padding:12px;align-items:center}.snod .sc{max-width:240px}
+@media(max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}.sday{min-height:0;border-inline-start:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center}.sday .dn{width:64px}.sday .addh{display:none}.sday.out{display:none}}
+.tsw label.car input:checked+span{background:#d4537e;border-color:#d4537e;color:#fff}.tsw label.vid input:checked+span{background:#ba7517;border-color:#ba7517;color:#fff}
+h2.eh.f-carousel{color:#993556}h2.eh.f-video{color:#854f0b}h2.eh.f-story{color:#534ab7}
 .reqbox{border:1px solid #ed93b1;border-radius:12px;overflow:hidden;margin-bottom:16px;background:var(--card)}
 .reqbox .rh{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--sec-ib);color:#72243e;font-weight:700;font-size:14px;flex-wrap:wrap}.reqbox .rh span{font-weight:500;color:#993556;font-size:13px}
 .reqbox table.sheet{min-width:860px}.reqbox .sheet th{position:static}
@@ -206,7 +233,11 @@ const DEF_CATS=['Fashion','Art','Design','Architecture','Travel','Food & drink',
 const A_ST=['Requested','Drafting','Waiting for review','Ready','Published'];
 const P_ST=['Drafting','Waiting for review','Ready','Published'];
 const LEGACY={'Draft in WordPress':'Waiting for review','Idea':'Drafting','In design':'Drafting','Scheduled in Instagram':'Ready','Posted':'Published'};
-const FORMATS=['Carousel','Story'];
+const FORMATS=['Carousel','Video','Story'];
+const DEF_STORY_TYPES=['Article directory','T MENA Previews','Video directory','Other'];
+const DEF_VIDEO_TYPES=['Previews','Prescription','Travels','The Present Tense','T MENA X'];
+const storyTypes=()=>config.storyTypes&&config.storyTypes.length?config.storyTypes:DEF_STORY_TYPES;
+const videoTypes=()=>config.videoTypes&&config.videoTypes.length?config.videoTypes:DEF_VIDEO_TYPES;
 const DEF_PEOPLE=['Sara','Kate','Sonia','Rowana'];
 const DEF_DRAFTERS=['Hania','Tala'];
 const DEFAULT_PW='tmagazine';
@@ -215,7 +246,7 @@ const DAY=86400000;
 let items=new Map(), config={cats:DEF_CATS.slice(),people:DEF_PEOPLE.slice(),drafters:DEF_DRAFTERS.slice(),team:'Content hub',pw:''};
 let mode='wait', me='';
 let view='overview';
-const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',pst:'All',pview:'list',plat:'All',pslug:'',ast:'All',more:new Set(),fold:new Map(),guide:null};
+const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',ig:'feed',ffmt:'All',pst:'All',pview:'list',plat:'All',pslug:'',ast:'All',more:new Set(),fold:new Map(),guide:null};
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -347,7 +378,7 @@ async function drop(id){
   toast(`Deleted “${old.title||'item'}”`,'Undo',()=>{save(old)});
 }
 async function saveCfg(){
-  if(mode==='firebase'){try{await fb.F.setDoc(fdoc('config','main'),{team:config.team||'Content hub',cats:config.cats,people:config.people||DEF_PEOPLE,drafters:config.drafters||DEF_DRAFTERS,tpl:config.tpl||{},codeSet:!!config.codeSet})}catch(e){toast('Settings not saved: '+errMsg(e))}}else persistLocal();
+  if(mode==='firebase'){try{await fb.F.setDoc(fdoc('config','main'),{team:config.team||'Content hub',cats:config.cats,people:config.people||DEF_PEOPLE,drafters:config.drafters||DEF_DRAFTERS,tpl:config.tpl||{},storyTypes:storyTypes(),videoTypes:videoTypes(),codeSet:!!config.codeSet})}catch(e){toast('Settings not saved: '+errMsg(e))}}else persistLocal();
   render(true);
 }
 
@@ -424,7 +455,7 @@ function render(full){
   refreshView();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-16-menu';
+const BUILD='2026-12-16-feed';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -437,7 +468,7 @@ function monthPicker(){
 }
 function stSel(x){const L=stList(x),v=L.includes(x.status)?x.status:L[0];return `<select class="st" data-stid="${esc(x.id)}" data-st="${esc(v)}" aria-label="Stage of ${esc(x.title||'item')}">${L.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('')}</select>`}
 function linkList(x){const L=[];const add=(u,l,ic)=>{const s=safeUrl(u);if(s)L.push([s,l,ic])};const R=rawsOf(x);R.forEach((u,i)=>add(u,R.length>1?`Raw ${i+1}`:'Raw','folder'));
-  if(x.kind==='post')add(x.canvaLink,'Canva','palette');else{add(x.wpLink,'Draft','pencil');add(x.publishedLink,'Published','world')}return L}
+  if(x.kind==='post'){add(x.canvaLink,'Canva','palette');add(x.videoLink,'Video','video')}else{add(x.wpLink,'Draft','pencil');add(x.publishedLink,'Published','world')}return L}
 const links=x=>linkList(x).map(([u,l])=>`<a class="lk" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('');
 const catCell=c=>(c=okCat(c))?`<span class="cat"><i style="background:${catCol(c)}"></i>${esc(c)}</span>`:'<span class="mute">—</span>';
 const nameCell=(n,empty='Not picked up')=>n?esc(n):`<span class="mute">${empty}</span>`;
@@ -447,7 +478,7 @@ const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let q=null,p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1)}q=p;p=c}return p[n]}
 function fuzzy(q,hay){q=fold(q).trim();if(!q)return true;const H=fold(hay),W=H.split(/[^a-z0-9]+/).filter(Boolean);
   return q.split(/\s+/).every(t=>H.includes(t)||(t.length>=3&&W.some(w=>{const al=t.length>6?2:1;return lev(t,w.slice(0,t.length))<=al||lev(t,w)<=al})))}
-const hayOf=x=>[x.title,x.author,x.requestedBy,x.draftedBy,x.createdBy,x.category,x.caption,x.notes,x.addedBy,x.format,x.status,x.source,...rawsOf(x),x.wpLink,x.publishedLink,x.canvaLink].join(' ');
+const hayOf=x=>[x.editedBy,x.videoType,x.storyType,x.videoLink,x.title,x.author,x.requestedBy,x.draftedBy,x.createdBy,x.category,x.caption,x.notes,x.addedBy,x.format,x.status,x.source,...rawsOf(x),x.wpLink,x.publishedLink,x.canvaLink].join(' ');
 function hl(text,q){const t=esc(text);const T=fold(q).split(/\s+/).map(w=>w.replace(/[^a-z0-9]/g,'')).filter(w=>w.length>=2);if(!T.length)return t;
   const hit=w=>{const f=fold(w);return T.some(k=>f.includes(k)||(k.length>=3&&(()=>{const al=k.length>6?2:1;return lev(k,f.slice(0,k.length))<=al||lev(k,f)<=al})()))};
   return t.replace(/(&[a-z]+;|&#\d+;)|([A-Za-z0-9À-ɏ؀-ۿ]+)/g,(m,ent,w)=>ent?m:hit(w)?`<mark>${w}</mark>`:w)}
@@ -455,7 +486,7 @@ function emptyState(){return `<div class="empty"><h2>Nothing in ${esc(mLabel(sel
  <div class="acts"><button class="pri" data-new="article">New article</button><button data-new="post">New Instagram post</button><button data-go="info">Import from Excel</button><button data-ex>Try with example content</button></div></div>`}
 function calHtml(kind,ok=()=>true){
   const first=pd(selMonth+'-01'),t=today(),s0=wkStart(ymd(first)),ev=new Map();
-  const L=kind==='article'?arts().filter(ok).map(a=>[a.publishDate,a]):posts().filter(p=>(ui.pfmt==='All'||p.format===ui.pfmt)&&ok(p)).map(p=>[p.date,p]);
+  const L=kind==='article'?arts().filter(ok).map(a=>[a.publishDate,a]):posts().filter(p=>isFeed(p)&&(ui.ffmt==='All'||(ui.ffmt==='Video'?p.format==='Video':p.format!=='Video'))&&ok(p)).map(p=>[p.date,p]);
   L.forEach(([d,x])=>{if(d)(ev.get(d)||ev.set(d,[]).get(d)).push(x)});
   const cells=[];
   for(let i=0;i<42;i++){const d=addD(s0,i);if(i===35&&pd(d).getMonth()!==first.getMonth())break;
@@ -502,14 +533,14 @@ function bindCommon(v){
     const mo=t.closest('[data-mo]');if(mo){setMonth(mo.dataset.mo);return}
     const g=t.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
     const jp=t.closest('[data-jump]');if(jp){const [h,st]=jp.dataset.jump.split(':');if(h==='articles')ui.ast=st||'All';else ui.pst=st||'All';if(location.hash==='#'+h)render(true);else location.hash=h;return}
-    const n=t.closest('[data-new]');if(n){newItem(n.dataset.new,n.dataset.date);return}
+    const n=t.closest('[data-new]');if(n){newItem(n.dataset.new,n.dataset.date,n.dataset.fmt);return}
     if(t.closest('[data-ex]')){addExamples();return}
     const more=t.closest('[data-more]');if(more){ui.more.add(more.dataset.more);render();return}
     const ps=t.closest('[data-pst]');if(ps){ui.pst=ps.dataset.pst;render();return}
     const as=t.closest('[data-ast]');if(as){ui.ast=as.dataset.ast;render();return}
     const sc=t.closest('[data-sched]');if(sc){edit(sc.dataset.sched,null,'f_date');return}
     const vw=t.closest('[data-view]');if(vw){viewItem(vw.dataset.view);return}
-    const day=t.closest('[data-day]');if(day){newItem(day.dataset.kind,day.dataset.day);return}
+    const day=t.closest('[data-day]');if(day){newItem(day.dataset.kind,day.dataset.day,day.dataset.fmt);return}
   });
   v.addEventListener('change',e=>{
     const s=e.target.closest('select[data-stid]');
@@ -530,6 +561,8 @@ function viewItem(id){
   const it=items.get(id);if(!it)return;ui.viewing=id;const A=it.kind==='article',d=$('#dlg');
   const linked=A?(it.postId&&items.get(it.postId)):(it.articleId&&items.get(it.articleId));
   const F=A?[['Author',it.author],['Category',okCat(it.category)||'No category'],['Requested by',it.requestedBy],['Drafted by',it.draftedBy||'Not picked up yet'],['Publish date',it.publishDate?fmtD(it.publishDate):'Not set'],['Carousel',it.wantsCarousel?(it.postId?'In Instagram':'Wanted'):'No']]
+    :it.format==='Story'?[['Type','Story'],['What is it',it.storyType||'Not set'],['Post date',it.date?fmtD(it.date)+(it.time?' · '+it.time:''):'Not scheduled']]
+    :it.format==='Video'?[['Type','Video'],['What is it',it.videoType||'Not set'],['Category',okCat(it.category)||'No category'],['Edited by',it.editedBy||'Not picked up yet'],['Post date',it.date?fmtD(it.date)+(it.time?' · '+it.time:''):'Not scheduled']]
     :[['Format',it.format],['Category',okCat(it.category)||'No category'],['Created by',it.createdBy||'Not picked up yet'],['Post date',it.date?fmtD(it.date)+(it.time?' · '+it.time:''):'Not scheduled'],['From article',linked?linked.title:'—'],['Requested by',linked?linked.requestedBy:'—']];
   F.push(['Added',`${fmtTs(it.addedAt)}${it.addedAt?', '+new Date(it.addedAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):''} by ${it.addedBy||'someone'}`]);
   if(it.updatedBy)F.push(['Last edited',`${fmtTs(it.updatedAt)} by ${it.updatedBy}`]);
@@ -607,48 +640,77 @@ R.articles={
 };
 
 R.instagram={
- shell:()=>`<p class="crumb"><i class="ti ti-brand-instagram" style="color:var(--sec-i)" aria-hidden="true"></i>Instagram</p>`+monthPicker()+`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('pf',[['All','All'],['Carousel','Carousels'],['Story','Stories']],ui.pfmt)}<input type="search" id="pq" placeholder="Search posts…" value="${esc(ui.pq)}" aria-label="Search posts"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="pri" data-new="post" type="button" style="background:var(--sec-i);border-color:var(--sec-i);color:#fff"><i class="ti ti-plus" aria-hidden="true"></i> New post</button></div><div id="body"></div>`,
+ shell(){const F=ui.ig==='feed';
+  return `<p class="crumb"><i class="ti ti-brand-instagram" style="color:var(--sec-i)" aria-hidden="true"></i>Instagram</p>`+monthPicker()+`<div id="igTiles"></div>`+
+  (F?`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></div>`
+  :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></div>`)+`<div id="body"></div>`},
  bind(v){
-  bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'pf',x=>ui.pfmt=x);
+  bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'ff',x=>ui.ffmt=x);
+  v.addEventListener('click',e=>{const t=e.target.closest('[data-ig]');if(t&&t.dataset.ig!==ui.ig){ui.ig=t.dataset.ig;render(true)}});
   $('#pq').addEventListener('input',e=>{ui.pq=e.target.value;render()});
-  $('#pcopy').addEventListener('click',()=>copyTable(posts().sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),[['Date','date'],['Time','time'],['Format','format'],['Title','title'],['Category','category'],['Created by','createdBy'],['Stage','status'],['Canva draft','canvaLink'],['Raw materials','rawLinks'],['Caption','caption'],['Urgent','urgent'],['Added by','addedBy']]));
+  $('#pcopy').addEventListener('click',()=>{const S=ui.ig==='stories';copyTable(posts().filter(p=>S?p.format==='Story':p.format!=='Story').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),S?[['Date','date'],['Time','time'],['Story','title'],['What is it','storyType'],['Stage','status'],['Urgent','urgent'],['Added by','addedBy']]
+   :[['Date','date'],['Time','time'],['Type','format'],['Title','title'],['What is it','videoType'],['Category','category'],['Created by','createdBy'],['Edited by','editedBy'],['Stage','status'],['Canva draft','canvaLink'],['Video link','videoLink'],['Raw materials','rawLinks'],['Caption','caption'],['Urgent','urgent'],['Added by','addedBy']])});
  },
  body(){
+  const all=posts(),feed=all.filter(isFeed),sto=all.filter(p=>p.format==='Story'),inM=p=>p.month===selMonth;
+  const nC=feed.filter(p=>inM(p)&&p.format!=='Video').length,nV=feed.filter(p=>inM(p)&&p.format==='Video').length,nS=sto.filter(inM).length;
+  const tile=(k,ic,name,sub)=>`<button type="button" class="igt ${k}" data-ig="${k}" aria-pressed="${ui.ig===k}"><i class="ti ti-${ic}" aria-hidden="true"></i><span><b>${name}</b><small>${sub}</small></span></button>`;
+  const tiles=`<div class="igtiles">${tile('feed','layout-grid','Feed',`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'} this month`)}${tile('stories','device-mobile','Stories',`${nS} stor${nS===1?'y':'ies'} this month`)}</div>`;
+  const tl=$('#igTiles');if(tl)tl.innerHTML=tiles;
   if(!scope().length)return emptyState();
+  return ui.ig==='stories'?storiesBody(sto):feedBody(feed);
+ }
+};
+const isFeed=p=>p.format!=='Story';
+function feedBody(feed){
   if(ui.pview==='cal')return calHtml('post');
-  const q=ui.pq,base=posts().filter(p=>(ui.pfmt==='All'||p.format===ui.pfmt)&&fuzzy(q,hayOf(p)));
+  const q=ui.pq,base=feed.filter(p=>(ui.ffmt==='All'||(ui.ffmt==='Video'?p.format==='Video':p.format!=='Video'))&&fuzzy(q,hayOf(p)));
   const chips=stageChips(base,ui.pst,'pst',P_ST);
   const L=ui.pst==='All'?base:base.filter(p=>stOf(p)===ui.pst);
   const artAdded=p=>{const a=p.articleId&&items.get(p.articleId);return a&&a.addedAt||p.addedAt||0};
-  const reqs=L.filter(p=>p.articleId&&!p.date&&p.status!=='Published').sort((a,b)=>artAdded(a)-artAdded(b));
-  const reqIds=new Set(reqs.map(p=>p.id));
-  const rest=L.filter(p=>!reqIds.has(p.id));
-  const reqBox=reqs.length?`<div class="reqbox"><div class="rh"><i class="ti ti-inbox" aria-hidden="true"></i>Carousel requests <span>· ${reqs.length} from articles, oldest article first, not scheduled yet</span></div><div style="overflow:auto"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:120px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${reqs.map((p,i)=>{const a=items.get(p.articleId);return `<tr class="ar" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article${a&&a.addedAt?' · added '+esc(dShort(ymd(new Date(a.addedAt)))):''}</span></td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div></div>`:'';
-  if(!rest.length)return chips+reqBox+(reqs.length?'':'<p class="none">No posts match. Try another stage, format or search, or add a new post.</p>');
+  const reqs=L.filter(p=>p.format==='Carousel'&&p.articleId&&!p.date&&p.status!=='Published').sort((a,b)=>artAdded(a)-artAdded(b));
+  const reqIds=new Set(reqs.map(p=>p.id)),rest=L.filter(p=>!reqIds.has(p.id));
+  const reqBox=reqs.length?`<div class="reqbox"><div class="rh"><i class="ti ti-inbox" aria-hidden="true"></i>Carousel requests <span>· ${reqs.length} from articles, oldest article first, not scheduled yet</span></div><div style="overflow:auto"><table class="sheet"><colgroup><col style="width:54px"><col style="width:34%"><col style="width:128px"><col style="width:120px"><col style="width:120px"><col style="width:180px"><col style="width:120px"></colgroup><thead><tr><th>#</th><th>Carousel</th><th>Category</th><th>Requested by</th><th>Created by</th><th>Stage</th><th></th></tr></thead><tbody>${reqs.map((p,i)=>{const a=items.get(p.articleId);return `<tr class="ar car" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${i+1}</td><td class="t" title="${esc(p.title||'')}">${hl(p.title||'Untitled',q)}<span class="tag gr">From article${a&&a.addedAt?' · added '+esc(dShort(ymd(new Date(a.addedAt)))):''}</span></td><td>${catCell(p.category)}</td><td>${nameCell(a&&a.requestedBy,'—')}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td><button type="button" class="sched" data-sched="${esc(p.id)}"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Schedule</button></td></tr>`}).join('')}</tbody></table></div></div>`:'';
+  if(!rest.length)return chips+reqBox+(reqs.length?'':'<p class="none">Nothing in the feed matches. Try another stage, type or search, or add a carousel or video.</p>');
   let k=0;
-  const row=(p,show)=>`<tr class="ar ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${++k}</td><td>${show&&p.date?`<b>${esc(dayLbl(p.date))}</b>`:''}${p.time?` <span class="mute">${esc(p.time)}</span>`:''}${!p.date?'<span class="mute">—</span>':''}</td><td class="t" title="${esc(p.title||'')}">${p.urgent&&p.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${p.format==='Story'?'<span class="tag st">Story</span>':''}${p.articleId?'<span class="tag gr">From article</span>':''}</td><td>${catCell(p.category)}</td><td>${nameCell(p.createdBy)}</td><td>${stSel(p)}</td><td>${links(p)||'<span class="mute">—</span>'}</td></tr>`;
-  const rows=weekRows(rest,{dateOf:p=>p.date||'',sort:(a,b)=>((a.date||'9999')+(a.time||'99')).localeCompare((b.date||'9999')+(b.time||'99'))||(a.addedAt||0)-(b.addedAt||0),row,cols:7,noun:'post',key:'p',earlyTitle:'From earlier months, not published yet',noDateTitle:'No date yet'});
-  return chips+reqBox+`<div class="sheetwrap"><table class="sheet"><colgroup><col style="width:54px"><col style="width:110px"><col style="width:34%"><col style="width:128px"><col style="width:120px"><col style="width:180px"><col style="width:180px"></colgroup><thead><tr><th>#</th><th>Date</th><th>Post</th><th>Category</th><th>Created by</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
- }
-};
+  const row=(p,show)=>{const V=p.format==='Video';return `<tr class="ar ${V?'vid':'car'} ${p.urgent&&p.status!=='Published'?'urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0"><td>${++k}</td><td>${show&&p.date?`<b>${esc(dayLbl(p.date))}</b>`:''}${p.time?` <span class="mute">${esc(p.time)}</span>`:''}${!p.date?'<span class="mute">—</span>':''}</td><td><span class="tyb ${V?'vid':'car'}"><i class="ti ti-${V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${V?'Video':'Carousel'}</span></td><td class="t" title="${esc(p.title||'')}">${p.urgent&&p.status!=='Published'?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}</td><td>${catCell(p.category)}</td><td>${nameCell(V?p.editedBy:p.createdBy)}</td><td>${stSel(p)}</td><td>${links(p)||'<span class="mute">—</span>'}</td></tr>`};
+  const rows=weekRows(rest,{dateOf:p=>p.date||'',sort:(a,b)=>((a.date||'9999')+(a.time||'99')).localeCompare((b.date||'9999')+(b.time||'99'))||(a.addedAt||0)-(b.addedAt||0),row,cols:8,noun:'post',key:'p',earlyTitle:'From earlier months, not published yet',noDateTitle:'No date yet'});
+  return chips+reqBox+`<div class="sheetwrap"><table class="sheet feed"><colgroup><col style="width:54px"><col style="width:108px"><col style="width:112px"><col style="width:30%"><col style="width:128px"><col style="width:110px"><col style="width:180px"><col style="width:170px"></colgroup><thead><tr><th>#</th><th>Date</th><th>Type</th><th>Post</th><th>Category</th><th>By</th><th>Stage</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function storiesBody(sto){
+  const q=ui.pq,L=sto.filter(p=>fuzzy(q,hayOf(p)));
+  const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),by=new Map();
+  L.forEach(p=>{if(p.date)(by.get(p.date)||by.set(p.date,[]).get(p.date)).push(p)});
+  const chip=p=>`<button type="button" class="sc" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" title="${esc((p.time?p.time+' · ':'')+(p.title||'')+' · '+stOf(p))}">${p.urgent&&p.status!=='Published'?'<span class="ub">!</span>':''}${p.time?`<span class="tm">${esc(p.time)}</span>`:''}<span class="nm">${hl(p.title||'Untitled',q)}</span>${p.storyType?`<span class="ty">${esc(p.storyType)}</span>`:''}</button>`;
+  const out=[];let wi=0;
+  for(let w=wkStart(first);w<nextM;w=addD(w,7),wi++){
+    const days=Array.from({length:7},(_,i)=>addD(w,i)),n=days.reduce((s,d)=>s+(d>=first&&d<nextM?(by.get(d)||[]).length:0),0);
+    const from=w<first?first:w,end=addD(w,7),to=end>nextM?nextM:end,cur=t>=w&&t<end;
+    out.push(`<div class="swk" style="--wc:${WC[wi%4]}"><div class="swh">Week ${wi+1} <span class="sub">${pd(from).getDate()}–${pd(addD(to,-1)).getDate()} ${esc(mShort(selMonth))} · ${n} stor${n===1?'y':'ies'}</span>${cur?'<span class="now">This week</span>':''}</div><div class="sgrid">${days.map(d=>{const out2=d<first||d>=nextM,E=(by.get(d)||[]).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.addedAt||0)-(b.addedAt||0));
+      return `<div class="sday ${out2?'out':''} ${d===t?'today':''}" data-day="${d}" data-kind="post" data-fmt="Story"><span class="dn">${pd(d).toLocaleDateString(undefined,{weekday:'short'})} <b>${pd(d).getDate()}</b></span>${E.map(chip).join('')}<span class="addh" aria-hidden="true">+ Add</span></div>`}).join('')}</div></div>`);
+  }
+  const nod=L.filter(p=>!p.date||p.date<first&&p.status!=='Published'||p.date>=nextM).sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
+  const legend=`<div class="slegend">${P_ST.map(s=>`<span><i class="sdot" data-st="${esc(s)}"></i>${esc(s)}</span>`).join('')}<span class="mute">· click a day to add a story on it</span></div>`;
+  return legend+out.join('')+(nod.length?`<div class="swk" style="--wc:#878787"><div class="swh">No date yet, or another month <span class="sub">· ${nod.length}</span></div><div class="snod">${nod.map(p=>`${p.date?`<span class="mute sm">${esc(dShort(p.date))}</span>`:''}${chip(p)}`).join('')}</div></div>`:'');
+}
 
 R.analytics={
  shell:()=>`<p class="crumb"><i class="ti ti-chart-donut" style="color:var(--sec-n)" aria-hidden="true"></i>Analytics</p>`+monthPicker()+`<div id="body"></div>`,
  body(){
-  const S=scope(),M=S.filter(x=>x.month===selMonth),isC=x=>x.kind==='post'&&x.format==='Carousel',isS=x=>x.kind==='post'&&x.format==='Story';
+  const S=scope(),M=S.filter(x=>x.month===selMonth),isC=x=>x.kind==='post'&&x.format==='Carousel',isS=x=>x.kind==='post'&&x.format==='Story',isV=x=>x.kind==='post'&&x.format==='Video',isF=x=>isC(x)||isV(x);
   const Aa=S.filter(x=>x.kind==='article'),MA=M.filter(x=>x.kind==='article');
   const stat=(n,l,hot)=>`<div class="stat"><b style="${hot&&n?'color:var(--urg)':''}">${n}</b><span>${l}</span></div>`;
   const grid=h=>`<div class="tiles" style="margin:0">${h}</div>`;
-  const P=M.filter(x=>ui.plat==='All'?(x.kind==='article'||isC(x)):ui.plat==='WordPress'?x.kind==='article':isC(x));
+  const P=M.filter(x=>ui.plat==='All'?(x.kind==='article'||isF(x)):ui.plat==='WordPress'?x.kind==='article':isF(x));
   const rows=catRows(P),tot=P.length,named=rows.filter(r=>r.name!=='No category'),n=config.cats.length||1,even=100/n;
   const top=[...named].sort((a,b)=>b.n-a.n)[0],grow=named.filter(r=>tot&&r.n/tot*100<even*.5).map(r=>r.name);
-  const what=ui.plat==='All'?'articles and carousels':ui.plat==='WordPress'?'articles':'carousels';
+  const what=ui.plat==='All'?'articles and feed posts':ui.plat==='WordPress'?'articles':'feed posts';
   const head=!tot?`No ${what} in ${mLabel(selMonth)} yet`:!top.n?'Most items this month have no category yet':`${top.name} is ${Math.round(top.n/tot*100)}% of our ${what} this month`+(grow.length?`; ${grow.slice(0,3).join(', ')} ${grow.length===1?'needs':'need'} more`:'');
   return `<div class="sechead" style="background:var(--sec-ab);color:#085041"><i class="ti ti-article" aria-hidden="true"></i>Articles</div>
   ${grid(stat(MA.filter(x=>x.status==='Published').length,'published in '+mShort(selMonth))+stat(Aa.filter(x=>x.status==='Waiting for review').length,'waiting for review now',1)+stat(Aa.filter(x=>x.status==='Requested').length,'requested, not started')+stat(Aa.filter(x=>x.status==='Drafting').length,'drafting now'))}
   <div class="sechead" style="background:var(--sec-ib);color:#72243e"><i class="ti ti-brand-instagram" aria-hidden="true"></i>Instagram</div>
-  ${grid(stat(M.filter(x=>isC(x)&&x.status==='Published').length,'carousels posted in '+mShort(selMonth))+stat(M.filter(x=>isS(x)&&x.status==='Published').length,'stories posted')+stat(S.filter(x=>x.kind==='post'&&x.status==='Waiting for review').length,'waiting for review now',1)+stat(S.filter(x=>x.kind==='post'&&x.articleId&&!x.date&&x.status!=='Published').length,'carousel requests'))}
-  <div class="sechead" style="background:var(--sec-nb);color:#3c3489"><i class="ti ti-chart-donut" aria-hidden="true"></i>Categories<span style="flex:1"></span>${['All','WordPress','Instagram'].map(p=>`<button type="button" data-pl="${p}" aria-pressed="${p===ui.plat}" style="min-height:32px;font-size:13px;${p===ui.plat?'background:#3c3489;color:#fff;border-color:#3c3489':''}">${p==='All'?'Articles and carousels':p==='WordPress'?'Articles':'Carousels'}</button>`).join('')}</div>
+  ${grid(stat(M.filter(x=>isC(x)&&x.status==='Published').length,'carousels posted in '+mShort(selMonth))+stat(M.filter(x=>isV(x)&&x.status==='Published').length,'videos posted')+stat(M.filter(x=>isS(x)&&x.status==='Published').length,'stories posted')+stat(S.filter(x=>x.kind==='post'&&x.status==='Waiting for review').length,'waiting for review now',1)+stat(S.filter(x=>x.kind==='post'&&x.articleId&&!x.date&&x.status!=='Published').length,'carousel requests'))}
+  <div class="sechead" style="background:var(--sec-nb);color:#3c3489"><i class="ti ti-chart-donut" aria-hidden="true"></i>Categories<span style="flex:1"></span>${['All','WordPress','Instagram'].map(p=>`<button type="button" data-pl="${p}" aria-pressed="${p===ui.plat}" style="min-height:32px;font-size:13px;${p===ui.plat?'background:#3c3489;color:#fff;border-color:#3c3489':''}">${p==='All'?'Articles and feed':p==='WordPress'?'Articles':'Feed'}</button>`).join('')}</div>
   <h2 style="font-size:20px;margin:0 0 12px;max-width:44ch">${esc(head)}</h2>
   <div class="ana"><div>${tot?donut(rows,tot):'<p class="mute">Nothing to chart yet.</p>'}</div><div><p class="sm mute" style="margin:0 0 8px">Everything planned or published for ${esc(mLabel(selMonth))}. The thin line marks an even split across ${n} categories; “Grow” is under half an even share, “Heavy” over 1.6×.</p>${bars(rows,tot)}</div></div>`;
  },
@@ -677,7 +739,10 @@ R.info={
  <section class="sec"><h2>Team settings</h2><div class="cols">
   <div class="imp"><label for="sTeam" style="font-weight:600;display:grid;gap:5px">Hub name<input id="sTeam" value="${esc(config.team||'')}"></label>
    <label for="sCats" style="font-weight:600;display:grid;gap:5px">Categories, one per line<textarea id="sCats" rows="8">${esc(config.cats.join('\n'))}</textarea></label>
-   <p class="sm mute" style="margin:0">The first eight get their own colour in the analytics ring. Renaming a category here doesn't rename it on existing items.</p><button class="pri" id="sSave" type="button">Save settings</button></div>
+   <p class="sm mute" style="margin:0">The first eight get their own colour in the analytics ring. Renaming a category here doesn't rename it on existing items. Articles, carousels and videos use categories; stories don't.</p>
+   <label for="sStoryTypes" style="font-weight:600;display:grid;gap:5px">Story types (“What is it” for stories), one per line<textarea id="sStoryTypes" rows="5">${esc(storyTypes().join('\n'))}</textarea></label>
+   <label for="sVideoTypes" style="font-weight:600;display:grid;gap:5px">Video types (“What is it” for videos), one per line<textarea id="sVideoTypes" rows="6">${esc(videoTypes().join('\n'))}</textarea></label>
+   <button class="pri" id="sSave" type="button">Save settings</button></div>
   <div class="imp">${pwPanel()}<h3 style="margin-top:14px">Example content</h3><p class="sm mute" style="margin:0" id="exCount"></p><button class="dan" id="exDel" type="button">Remove example items</button></div>
  </div></section>
  
@@ -690,7 +755,7 @@ R.info={
   $('#pplForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#pNew').value.trim().replace(/\s+/g,' ');if(!n)return;const L=config.people||DEF_PEOPLE;if(L.some(x=>x.toLowerCase()===n.toLowerCase())){toast(`${n} is already in the lineup`);return}config={...config,people:[...L,n]};saveCfg();toast(`${n} added to the article lineup`)});
   $('#pplList').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(!b)return;const L=[...(config.people||DEF_PEOPLE)],i=L.indexOf(b.dataset.prm);if(i<0)return;const n=L[i];L.splice(i,1);config={...config,people:L};saveCfg();toast(`${n} removed from the lineup`,'Undo',()=>{const M=[...(config.people||[])];M.splice(i,0,n);config={...config,people:M};saveCfg()})});
   $('#exCount').textContent=[...items.values()].filter(x=>x.example).length+' example items loaded right now.';
-  $('#sSave').addEventListener('click',()=>{const cats=[...new Set($('#sCats').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!cats.length){toast('Keep at least one category.');return}config={...config,team:$('#sTeam').value.trim()||'Content hub',cats};saveCfg();toast('Settings saved')});
+  $('#sSave').addEventListener('click',()=>{const cats=[...new Set($('#sCats').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!cats.length){toast('Keep at least one category.');return}const lines=id=>[...new Set($(id).value.split('\n').map(s=>s.trim()).filter(Boolean))];const st=lines('#sStoryTypes'),vt=lines('#sVideoTypes');if(!st.length||!vt.length){toast('Keep at least one story type and one video type.');return}config={...config,team:$('#sTeam').value.trim()||'Content hub',cats,storyTypes:st,videoTypes:vt};saveCfg();toast('Settings saved')});
   const pg=$('#sPwGo');if(pg)pg.addEventListener('click',async()=>{const p=$('#sPw').value.trim();if(p.length<6){toast('Use at least six characters.');return}
    if(mode==='firebase'){try{await fb.F.setDoc(fdoc('private','joincode'),{code:p,setBy:me,setAt:Date.now()});config={...config,codeSet:true};await saveCfg();toast('Team password set. Share it with the team.')}catch(e){toast('Not changed: '+errMsg(e))}}
    else{config={...config,pw:await sha(p)};SS.set('hub.session',{name:me,h:config.pw});await saveCfg();toast('Password changed. Share it with the team.')}});
@@ -730,13 +795,32 @@ function renderDrafters(){const el=$('#dplList');if(!el)return;const L=drafters(
 function renderPeople(){const el=$('#pplList');if(!el)return;const L=config.people||DEF_PEOPLE;el.innerHTML=L.map(n=>`<div class="ppl"><b>${esc(n)}</b><span class="sm mute">${[...items.values()].filter(a=>a.kind==='article'&&a.requestedBy===n&&a.status!=='Published').length} open</span><button type="button" class="dan" data-prm="${esc(n)}">Remove</button></div>`).join('')||'<p class="none">Nobody yet. Add the first person below.</p>'}
 function cleanPreview(){const bad=[...items.values()].filter(x=>/^cmsdec\d+$/.test(x.id)&&x.source==='CMS Uploads December (Google Sheet)');if(!bad.length)return;bad.forEach(x=>items.delete(x.id));LS.del('hub.seeded');persistLocal();render(true)}
 /* ---------- editor ---------- */
-function newItem(kind,date){const it=kind==='article'?{id:uid(),kind,status:'Requested',wantsCarousel:false,publishDate:date||addD(today(),3),requestedBy:curPerson()||''}:{id:uid(),kind,format:'Carousel',status:'Drafting',date:date||''};edit(null,it)}
+function newItem(kind,date,fmt){const it=kind==='article'?{id:uid(),kind,status:'Requested',wantsCarousel:false,publishDate:date||addD(today(),3),requestedBy:curPerson()||''}:{id:uid(),kind,format:fmt||(ui.ig==='stories'?'Story':ui.ffmt==='Video'?'Video':'Carousel'),status:'Drafting',date:date||''};edit(null,it)}
 const radios=(name,L,cur,legend)=>`<fieldset><legend>${legend}</legend><div class="steps">${L.map(s=>`<label><input type="radio" name="${name}" value="${esc(s)}" ${s===cur?'checked':''}><span>${esc(s)}</span></label>`).join('')}</div></fieldset>`;
+function postFields(it,L,cur,linked){
+  const fm=it.format||'Carousel',sel=(id,list,val,empty)=>`<select id="${id}"><option value="">${empty}</option>${[...new Set([...list,val].filter(Boolean))].map(n=>`<option ${n===val?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  const raw=`<fieldset><legend>Raw materials <span class="sm mute" style="font-weight:400">(links to the files)</span></legend><div id="llList">${[...rawsOf(it),...(rawsOf(it).length?[]:[''])].map(u=>`<div class="llr"><input type="url" class="llin" placeholder="https://" value="${esc(u)}" aria-label="Raw material link"><button type="button" class="llx" aria-label="Remove this link" title="Remove this link">×</button></div>`).join('')}</div><button type="button" class="link" id="llAdd" style="justify-self:start">+ Add another link</button></fieldset>`;
+  const when=`<div class="g2"><label for="f_date">Post date<input id="f_date" type="date" value="${esc(it.date)}"></label><label for="f_time">Time<input id="f_time" type="time" value="${esc(it.time)}"></label></div>`;
+  const stage=`${radios('f_stage',L,cur,'Stage')}<label class="ck u" for="f_urgent"><input id="f_urgent" type="checkbox" ${it.urgent?'checked':''}>Urgent, needs attention (pins it to the top)</label>`;
+  const sw=fm==='Story'?'':`<fieldset><legend>Type</legend><div class="steps tsw">${['Carousel','Video'].map(f=>`<label class="${f==='Video'?'vid':'car'}"><input type="radio" name="f_format" value="${f}" ${f===fm?'checked':''}><span><i class="ti ti-${f==='Video'?'video':'carousel-horizontal'}" aria-hidden="true"></i> ${f}</span></label>`).join('')}</div></fieldset>`;
+  if(fm==='Story')return `<label for="f_title">Story name<input id="f_title" required value="${esc(it.title)}"></label>
+  <label for="f_storyType">What is it${sel('f_storyType',storyTypes(),it.storyType,'Choose…')}</label>${when}${stage}`;
+  if(fm==='Video')return `${sw}<label for="f_title">Title<input id="f_title" required value="${esc(it.title)}"></label>
+  <div class="g2"><label for="f_videoType">What is it${sel('f_videoType',videoTypes(),it.videoType,'Choose…')}</label><label for="f_category">Category<select id="f_category">${catOpts(it.category)}</select></label></div>
+  <label for="f_editedBy">Edited by${sel('f_editedBy',drafters(),it.editedBy,'Not picked up yet')}</label>${raw}
+  <label for="f_videoLink">Link to video<input id="f_videoLink" type="url" placeholder="https://" value="${esc(it.videoLink)}"></label>${when}${stage}`;
+  return `${sw}<label for="f_createdBy">Created by${sel('f_createdBy',drafters(),it.createdBy,'Not picked up yet')}</label>
+  <label for="f_title">What it is<input id="f_title" required value="${esc(it.title)}"></label>
+  <div class="g2"><label for="f_category">Category<select id="f_category">${catOpts(it.category)}</select></label><label for="f_articleId">From article<select id="f_articleId"><option value="">None</option>${arts().map(a=>`<option value="${esc(a.id)}" ${a.id===it.articleId?'selected':''}>${esc(a.title||'Untitled')}</option>`).join('')}${it.articleId&&!arts().some(a=>a.id===it.articleId)&&linked?`<option value="${esc(it.articleId)}" selected>${esc(linked.title||'Untitled')}</option>`:''}</select></label></div>
+  ${when}${stage}
+  <label for="f_canvaLink">Canva draft link<input id="f_canvaLink" type="url" placeholder="https://www.canva.com/design/…" value="${esc(it.canvaLink)}"></label>${raw}
+  <label for="f_caption">Caption<textarea id="f_caption">${esc(it.caption)}</textarea></label>`;
+}
 function edit(id,fresh,focusId){
-  const it=fresh||items.get(id);if(!it)return;const A=it.kind==='article';const L=stList(it),cur=L.includes(it.status)?it.status:L[0];
+  const it=fresh||items.get(id);if(!it)return;const A=it.kind==='article';fresh=fresh&&!items.has(it.id)?fresh:null;const L=stList(it),cur=L.includes(it.status)?it.status:L[0];
   const linked=A?(it.postId&&items.get(it.postId)):(it.articleId&&items.get(it.articleId));
   const created=fresh?`Created today, ${fmtTs(Date.now())}, by ${me}. This date is added automatically.`:`Created ${fmtTs(it.addedAt)} by ${it.addedBy||'someone'}${it.updatedBy?` · last edited ${fmtTs(it.updatedAt)} by ${it.updatedBy}`:''}${it.source?` · imported from ${it.source}`:''}`;
-  $('#dlgForm').innerHTML=`<h2>${fresh?(A?'New article':'New Instagram post'):(A?'Article':'Instagram post')}</h2>
+  $('#dlgForm').innerHTML=`<h2 class="eh ${A?'':'f-'+esc((it.format||'Carousel').toLowerCase())}">${A?(fresh?'New article':'Article'):(fresh?'New ':'')+(fresh?(it.format||'Carousel').toLowerCase():(it.format||'Carousel'))}</h2>
   <p class="created" style="margin:0">${esc(created)}</p>
   ${A?`<label for="f_title">Article name<input id="f_title" required value="${esc(it.title)}"></label>
   <div class="g2"><label for="f_requestedBy">Requested by<select id="f_requestedBy"><option value="">Not set</option>${[...new Set([...people(),it.requestedBy].filter(Boolean))].map(p=>`<option ${p===it.requestedBy?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label for="f_author">Author<input id="f_author" value="${esc(it.author)}" placeholder="Can be someone else"></label></div>
@@ -748,28 +832,20 @@ function edit(id,fresh,focusId){
   <label class="ck" for="f_wantsCarousel"><input id="f_wantsCarousel" type="checkbox" ${it.wantsCarousel?'checked':''}>Turn this into an Instagram carousel <span class="sm mute" style="font-weight:400">(adds it to Instagram automatically)</span></label>
   <label for="f_caption">Carousel caption<textarea id="f_caption">${esc(it.caption)}</textarea></label>
   <div class="g2"><label for="f_wpLink">WordPress draft link<input id="f_wpLink" type="url" placeholder="https://" value="${esc(it.wpLink)}"></label><label for="f_publishedLink">Published article link<input id="f_publishedLink" type="url" placeholder="https://" value="${esc(it.publishedLink)}"></label></div>`
-  :`<label for="f_createdBy">Created by<select id="f_createdBy"><option value="">Not picked up yet</option>${[...new Set([...drafters(),it.createdBy].filter(Boolean))].map(n=>`<option ${n===it.createdBy?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
-  ${radios('f_format',FORMATS.includes(it.format)?FORMATS:[...FORMATS,it.format],it.format||'Carousel','Format')}
-  <label for="f_title">What it is<input id="f_title" required value="${esc(it.title)}"></label>
-  <div class="g2"><label for="f_category">Category<select id="f_category">${catOpts(it.category)}</select></label><label for="f_articleId">From article<select id="f_articleId"><option value="">None</option>${arts().map(a=>`<option value="${esc(a.id)}" ${a.id===it.articleId?'selected':''}>${esc(a.title||'Untitled')}</option>`).join('')}${it.articleId&&!arts().some(a=>a.id===it.articleId)&&linked?`<option value="${esc(it.articleId)}" selected>${esc(linked.title||'Untitled')}</option>`:''}</select></label></div>
-  <div class="g2"><label for="f_date">Post date<input id="f_date" type="date" value="${esc(it.date)}"></label><label for="f_time">Time<input id="f_time" type="time" value="${esc(it.time)}"></label></div>
-  ${radios('f_stage',L,cur,'Stage')}
-  <label class="ck u" for="f_urgent"><input id="f_urgent" type="checkbox" ${it.urgent?'checked':''}>Urgent, needs attention (pins it to the top)</label>
-  <label for="f_canvaLink">Canva draft link<input id="f_canvaLink" type="url" placeholder="https://www.canva.com/design/…" value="${esc(it.canvaLink)}"></label>
-  <fieldset><legend>Raw materials <span class="sm mute" style="font-weight:400">(links to the text, images and any other files)</span></legend><div id="llList">${[...rawsOf(it),...(rawsOf(it).length?[]:[''])].map(u=>`<div class="llr"><input type="url" class="llin" placeholder="https://" value="${esc(u)}" aria-label="Raw material link"><button type="button" class="llx" aria-label="Remove this link" title="Remove this link">×</button></div>`).join('')}</div><button type="button" class="link" id="llAdd" style="justify-self:start">+ Add another link</button></fieldset>
-  <label for="f_caption">Caption<textarea id="f_caption">${esc(it.caption)}</textarea></label>`}
-  <label for="f_notes">Notes<textarea id="f_notes" rows="2" style="min-height:60px">${esc(it.notes)}</textarea></label>
+  :postFields(it,L,cur,linked)}
+  ${it.format==='Story'&&!A?'':`<label for="f_notes">Notes<textarea id="f_notes" rows="2" style="min-height:60px">${esc(it.notes)}</textarea></label>`}
   ${[['canvaLink','Open Canva draft']].filter(([k])=>safeUrl(it[k])).map(([k,l])=>`<a href="${esc(safeUrl(it[k]))}" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">${l}</a>`).join(' · ')}
   ${linked?`<p class="sm" style="margin:0">${A?'Carousel in the Instagram planner':'From article'}: <b>${esc(linked.title||'Untitled')}</b></p>`:''}
   <div class="foot">${fresh?'':'<button type="button" class="dan l" id="f_del">Delete</button>'}<button type="button" id="f_cancel">Cancel</button><button class="pri" type="submit">${fresh?'Add':'Save'}</button></div>`;
   const d=$('#dlg');d.dataset.mode='edit';ui.viewing=null;if(!d.open)d.showModal();d.scrollTop=0;const ff=$('#'+(focusId||'f_title'));if(ff)ff.focus();
   d.querySelectorAll('input[type=date],input[type=time]').forEach(el=>el.addEventListener('click',()=>{try{el.showPicker()}catch{}}));
   const llRow=()=>{const r=document.createElement('div');r.className='llr';r.innerHTML='<input type="url" class="llin" placeholder="https://" aria-label="Raw material link"><button type="button" class="llx" aria-label="Remove this link" title="Remove this link">×</button>';return r};
-  $('#llAdd').onclick=()=>{const r=llRow();$('#llList').append(r);r.querySelector('input').focus()};
-  $('#llList').onclick=e=>{const x=e.target.closest('.llx');if(!x)return;const L=$('#llList');x.closest('.llr').remove();if(!L.children.length)L.append(llRow())};
+  if($('#llAdd'))$('#llAdd').onclick=()=>{const r=llRow();$('#llList').append(r);r.querySelector('input').focus()};
+  if($('#llList'))$('#llList').onclick=e=>{const x=e.target.closest('.llx');if(!x)return;const L=$('#llList');x.closest('.llr').remove();if(!L.children.length)L.append(llRow())};
   const collect=()=>{const o={...it};d.querySelectorAll('[id^=f_]').forEach(el=>{const k=el.id.slice(2);if(['del','plan','cancel'].includes(k)||el.type==='radio')return;o[k]=el.type==='checkbox'?el.checked:el.value.trim()});
-    o.rawLinks=[...d.querySelectorAll('.llin')].map(i=>i.value.trim()).filter(Boolean);o.rawLink=o.rawLinks[0]||'';const st=d.querySelector('input[name=f_stage]:checked');if(st)o.status=st.value;const fm=d.querySelector('input[name=f_format]:checked');if(fm)o.format=fm.value;return o};
+    if(d.querySelector('#llList'))o.rawLinks=[...d.querySelectorAll('.llin')].map(i=>i.value.trim()).filter(Boolean);else o.rawLinks=rawsOf(it);o.rawLink=o.rawLinks[0]||'';const st=d.querySelector('input[name=f_stage]:checked');if(st)o.status=st.value;const fm=d.querySelector('input[name=f_format]:checked');if(fm)o.format=fm.value;return o};
   $('#f_cancel').onclick=()=>d.close();
+  d.querySelectorAll('input[name=f_format]').forEach(r=>r.addEventListener('change',()=>{const o=collect();o.format=r.value;edit(o.id,o)}));
   if($('#f_del'))$('#f_del').onclick=()=>{d.close();drop(it.id)};
   if($('#f_plan'))$('#f_plan').onclick=async()=>{const o=collect();if(!o.title){$('#f_title').reportValidity();return}o.wantsCarousel=true;d.close();await save(o);planCarousel(o.id)};
   $('#dlgForm').onsubmit=async e=>{e.preventDefault();const o=collect();if(!o.title){$('#f_title').reportValidity();return}d.close();await save(o);if(o.kind==='article'&&o.wantsCarousel&&!o.postId){await planCarousel(o.id);return}if(o.kind==='post'&&o.articleId){const a=items.get(o.articleId);if(a&&a.postId!==o.id)save({...a,postId:o.id,wantsCarousel:true})}toast(fresh?`Added “${o.title}”`:'Saved')};
