@@ -692,7 +692,7 @@ function render(full){
   drawNotes();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-18-calm';
+const BUILD='2026-12-18-catfirst';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -854,7 +854,7 @@ function peopleNav(){const cp=curPerson(),P=people(),S=arts(),cnt=p=>S.filter(a=
 R.articles={
  shell(){const cp=curPerson();
   return `<p class="crumb"><i class="ti ti-article" style="color:var(--sec-a)" aria-hidden="true"></i>${cp===null?'Articles · everyone':cp?`Articles requested by ${esc(cp)}`:'Articles with no requester'}</p>`+monthPicker()+
-  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}${peopleNav()}<input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><span class="adds"><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div><div id="body"></div>`},
+  `<div class="tool">${segBtns('av',[['list','Sheet'],['cal','Calendar']],ui.aview)}${peopleNav()}<select id="acat" aria-label="Category"><option value="">All categories</option>${config.cats.map(c=>`<option ${c===ui.acat?'selected':''}>${esc(c)}</option>`).join('')}</select><input type="search" id="aq" placeholder="Search title, author, people, category…" value="${esc(ui.aq)}" aria-label="Search articles"><span class="grow"></span><button class="link" id="acopy" type="button">Copy as table</button><span class="adds"><button class="pri" data-new="article" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New article</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div><div id="body"></div>`},
  bind(v){
   bindSeg(v,'av',x=>ui.aview=x);
   $('#aq').addEventListener('input',e=>{ui.aq=e.target.value;render()});
