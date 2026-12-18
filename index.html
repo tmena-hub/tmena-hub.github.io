@@ -382,6 +382,39 @@ dialog .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;paddi
  #nPan{left:0;right:0;bottom:0;width:100%;max-height:82vh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 }
 </style>
+<style>
+/* schedule draft: calmer look, same behaviour */
+.dft .swh{background:transparent;box-shadow:none;border-bottom:1px solid var(--line);padding:10px 14px}
+.dft{border-color:var(--line)}
+.dtab th{font-size:12px;font-weight:600;color:var(--mute);background:transparent}
+.dtab .dot{display:none}
+.dtab th:nth-child(2){color:#993556}.dtab th:nth-child(3){color:#854f0b}.dtab th:nth-child(4){color:#534ab7}
+.dtab td.dc.C{background:#fdf6f8}.dtab td.dc.V{background:#fdf9f1}.dtab td.dc.S{background:#f8f7fe}
+.dtab td.dc{border-inline-start:0}
+.dtab td{border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.ctr{gap:6px}
+.ctr button{width:24px;height:24px;min-height:24px;font-size:15px;border:0;background:transparent;color:inherit;opacity:.55}
+.ctr button:hover{opacity:1;background:rgba(0,0,0,.06)}
+.ctr button:disabled{opacity:.15}
+.ctr .dnum{border:0;background:transparent;min-width:28px;font-size:15px;opacity:1;position:relative}
+.ctr .dnum.z{opacity:.3}
+.ctr .dnum:hover{background:rgba(0,0,0,.06)}
+.ctr .dnum.has::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.dc.C .ctr .dnum.on,.dc.V .ctr .dnum.on,.dc.S .ctr .dnum.on{border:0}
+.dtab td.dc.on{box-shadow:none}
+.dtot{font-weight:500;opacity:.6}
+.dtab tfoot td{background:transparent;font-weight:600;border-top:1px solid var(--line)}
+.dtab tr.today td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+@media(hover:hover){
+ .dtab .ctr button:not(.dnum){visibility:hidden}
+ .dtab tr.drow:hover .ctr button:not(.dnum),.dtab tr.drow:focus-within .ctr button:not(.dnum),.dtab td.dc.on .ctr button:not(.dnum){visibility:visible}
+}
+.dside{box-shadow:none}
+.dsh.C,.dsh.V,.dsh.S{background:transparent}
+.dsh.C{color:#993556}.dsh.V{color:#854f0b}.dsh.S{color:#534ab7}
+.dx{background:transparent;border:0;opacity:.6}.dx:hover{opacity:1}
+.dit button{background:transparent}
+</style>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div id="toast" hidden role="status"></div>
 
@@ -659,7 +692,7 @@ function render(full){
   drawNotes();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-18-side';
+const BUILD='2026-12-18-calm';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
