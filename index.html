@@ -160,6 +160,7 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
 .dit.C span{color:#993556}.dit.V span{color:#854f0b}.dit.S span{color:#534ab7}
 .dit input{min-height:34px;height:34px;font-size:14px;padding:0 9px}.dit button{min-height:34px;height:34px;font-size:13px;padding:0 10px}
 .dadd{justify-self:start;font-size:14px}
+.dit .dsdone{background:#eaf3de;color:#27500a;border-color:#97c459;font-weight:700;white-space:nowrap}.dit .dsdone:hover{background:#d8eac0}
 .demp{margin:0;font-size:14px;color:var(--mute)}
 .ctr .dnum{width:auto;min-height:28px;height:28px;min-width:34px;padding:0 7px;border-radius:7px;font-size:16px;font-weight:700;background:rgba(255,255,255,.9);border:1.5px dashed currentColor;color:inherit;cursor:pointer}
 .ctr .dnum.has{border-style:solid}.ctr .dnum.z{background:transparent;border-color:transparent;opacity:.45;font-weight:500}
@@ -591,7 +592,7 @@ function enter(m){
   banner('');openApp();
 }
 async function save(it){
-  if(it._fromPlan){const fp=it._fromPlan;delete it._fromPlan;setTimeout(()=>usePlanSlot(fp),0)}
+  if(it._fromPlan){const fp=it._fromPlan;delete it._fromPlan;setTimeout(()=>usePlanSlot(fp,it.id,it.title),0)}
   it.updatedAt=Date.now();it.updatedBy=me;
   if(!it.addedAt){it.addedAt=it.updatedAt;it.addedBy=me}
   it.rawLinks=rawsOf(it);it.rawLink=it.rawLinks[0]||'';it.month=monthOf(it);it.open=isOpen(it);
@@ -713,7 +714,7 @@ function render(full){
   $('#teamName').textContent=config.team||'Content hub';
   const V=R[view];
   if(full||shownView!==view){const ov=$('#view'),nv=ov.cloneNode(false);ov.replaceWith(nv);nv.innerHTML=V.shell();shownView=view;bindCommon(nv);V.bind&&V.bind(nv)}
-  const ae=document.activeElement,fa=ae&&ae.dataset&&ae.closest&&ae.closest('.dwrap')?['e','dsch','dsel','dp','dm'].find(a=>ae.dataset[a]!==undefined):null,fk=fa?[fa,ae.dataset[fa],ae.value,ae.selectionStart]:null;
+  const ae=document.activeElement,fa=ae&&ae.dataset&&ae.closest&&ae.closest('.dwrap')?['e','dsch','dview','dsel','dp','dm'].find(a=>ae.dataset[a]!==undefined):null,fk=fa?[fa,ae.dataset[fa],ae.value,ae.selectionStart]:null;
   const b=$('#body');if(b)b.innerHTML=V.body();
   if(fk){const ne=document.querySelector(`.dwrap [data-${fk[0]}="${fk[1]}"]`);if(ne&&!ne.disabled){if(fk[0]==='e'){ne.value=fk[2];ne.focus();try{ne.setSelectionRange(fk[3],fk[3])}catch{}}else ne.focus()}}
   const pn=$('#pplNav');if(pn&&view==='articles')pn.outerHTML=peopleNav();
@@ -721,7 +722,7 @@ function render(full){
   drawNotes();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-18-storyreq';
+const BUILD='2026-12-18-sched';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -1003,7 +1004,7 @@ function draftBody(){
   else{const [d,k]=sel,x=planOf(d),L=x[k]||[],[,nm,one]=PK.find(p=>p[0]===k);
     side=`<div class="dsh ${k}"><b>${esc(pd(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} · ${nm}</b><button type="button" class="dx" data-dclose aria-label="Close descriptions">✕</button></div>
     <p class="dcount">${L.length} planned</p>
-    ${L.length?L.map((v,j)=>`<div class="dit ${k}"><span>${j+1}</span><input data-e="${d},${k},${j}" value="${esc(v)}" placeholder="Short description" aria-label="${esc(one)} ${j+1} description"><button type="button" data-dsch="${d},${k},${j}">Schedule</button></div>`).join(''):`<p class="demp">None planned for this day yet.</p>`}
+    ${L.length?L.map((v,j)=>`<div class="dit ${k}"><span>${j+1}</span><input data-e="${d},${k},${j}" value="${esc(v)}" placeholder="Short description" aria-label="${esc(one)} ${j+1} description">${(x[k+'d']||[])[j]?`<button type="button" class="dsdone" data-dview="${esc(x[k+'d'][j])}" title="Open the scheduled post"><i class="ti ti-check" aria-hidden="true"></i> Scheduled</button>`:`<button type="button" data-dsch="${d},${k},${j}">Schedule</button>`}</div>`).join(''):`<p class="demp">None planned for this day yet.</p>`}
     <button type="button" class="link dadd" data-dp="${d},${k}">+ Add another ${esc(one.toLowerCase())}</button>`}
   return `<div class="dwrap"><div class="dweeks">${out.join('')}</div><aside class="dside${sel?' open':''}" aria-label="Descriptions">${side}</aside></div>`;
 }
@@ -1013,16 +1014,17 @@ document.addEventListener('click',e=>{
   const se=e.target.closest('[data-dsel]');if(se){const v=se.dataset.dsel.split(',');ui.dSel=ui.dSel&&ui.dSel.join()===v.join()?null:v;render();if(ui.dSel&&!isPhone()){const f=document.querySelector('.dside input');f&&f.focus()}return}
   if(e.target.closest('[data-dclose]')){const k=ui.dSel&&ui.dSel.join();ui.dSel=null;render();const b=k&&document.querySelector(`[data-dsel="${k}"]`);b&&b.focus();return}
   const pl=e.target.closest('[data-dp]'),mi=e.target.closest('[data-dm]');
-  if(pl||mi){const [d,k]=(pl||mi).dataset[pl?'dp':'dm'].split(','),x=planOf(d),L=[...(x[k]||[])];if(pl)L.push('');else L.pop();
+  if(pl||mi){const [d,k]=(pl||mi).dataset[pl?'dp':'dm'].split(','),x=planOf(d),L=[...(x[k]||[])];if(pl)L.push('');else L.pop();x[k+'d']=(x[k+'d']||[]).slice(0,L.length);
     if(pl&&(!isPhone()||e.target.closest('.dside')))ui.dSel=[d,k];
     savePlan({...x,[k]:L});
     if(pl&&e.target.closest('.dside')){const ins=document.querySelectorAll('.dside input');ins.length&&ins[ins.length-1].focus()}
     return}
+  const dv=e.target.closest('[data-dview]');if(dv){if(items.has(dv.dataset.dview))viewItem(dv.dataset.dview);else toast('That post was moved to another month or deleted.');return}
   const sc=e.target.closest('[data-dsch]');if(sc){const [d,k,j]=sc.dataset.dsch.split(','),x=planOf(d),name=(x[k]||[])[+j]||'',f=PK.find(p=>p[0]===k)[2];
     edit(null,{id:uid(),kind:'post',format:f,status:'Drafting',date:d,title:name,_fromPlan:{date:d,k,j:+j,name}},name?'f_time':'f_title')}
 });
 document.addEventListener('change',e=>{const t=e.target.dataset&&e.target.dataset.e;if(!t||!e.target.closest('.dwrap'))return;const [d,k,j]=t.split(','),v=e.target.value.trim();setTimeout(()=>{const x=planOf(d),L=[...(x[k]||[])];if(+j>=L.length)return;L[+j]=v;savePlan({...x,[k]:L})},0)});
-function usePlanSlot(fp){const x=planOf(fp.date),L=[...(x[fp.k]||[])];let i=L[fp.j]===fp.name?fp.j:L.indexOf(fp.name);if(i<0)return;L.splice(i,1);savePlan({...x,[fp.k]:L})}
+function usePlanSlot(fp,pid,title){const x=planOf(fp.date),L=[...(x[fp.k]||[])],D=[...(x[fp.k+'d']||[])];let i=L[fp.j]===fp.name&&!D[fp.j]?fp.j:L.findIndex((v,n)=>v===fp.name&&!D[n]);if(i<0)return;while(D.length<L.length)D.push('');D[i]=pid;if(!L[i])L[i]=title||'';savePlan({...x,[fp.k]:L,[fp.k+'d']:D})}
 
 function storiesBody(sto){
   const q=ui.pq,L=sto.filter(p=>inSel(p.date)&&fuzzy(q,hayOf(p)));
