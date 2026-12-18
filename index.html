@@ -150,20 +150,32 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
 .ctr button:disabled{opacity:.3;cursor:default}.ctr b{min-width:18px;font-size:16px;font-weight:700}.ctr b.z{opacity:.4;font-weight:500}
 .dtot{font-weight:700;color:var(--mute)}
 .dtab tfoot td{font-size:13px;font-weight:700;color:var(--mute);background:var(--soft);border-bottom:0}
-.ddet td{background:var(--soft);padding:12px 14px!important;text-align:left!important}
-.dcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.dcol{border-radius:10px;padding:9px 10px}.dcol.C{background:#fbeaf0;color:#72243e}.dcol.V{background:#faeeda;color:#633806}.dcol.S{background:#eeedfe;color:#3c3489}
-.dcol h4{margin:0 0 7px;font-size:13px}
-.dit{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:6px}.dit span{font-size:13px;font-weight:700;text-align:right}
-.dit input{min-height:32px;height:32px;font-size:14px;padding:0 8px;background:#fff;color:#1a1a1a}.dit button{min-height:32px;height:32px;font-size:13px;padding:0 10px;background:#fff;color:inherit;border-color:currentColor}
-.demp{margin:0;font-size:13px;opacity:.7}
+.dwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.dweeks{min-width:0}
+.dside{position:sticky;top:76px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;display:grid;gap:8px;max-height:calc(100vh - 100px);overflow:auto}
+.dsh{display:flex;align-items:center;gap:8px;font-size:15px;margin:-12px -14px 0;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dsh.C{background:#fbeaf0;color:#72243e}.dsh.V{background:#faeeda;color:#633806}.dsh.S{background:#eeedfe;color:#3c3489}
+.dx{margin-inline-start:auto;min-height:30px;height:30px;padding:0 9px;font-size:14px;background:rgba(255,255,255,.85);color:inherit}
+.dcount{margin:0;font-size:13px;color:var(--mute);font-weight:600}
+.dit{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center}.dit span{font-size:13px;font-weight:700;text-align:right}
+.dit.C span{color:#993556}.dit.V span{color:#854f0b}.dit.S span{color:#534ab7}
+.dit input{min-height:34px;height:34px;font-size:14px;padding:0 9px}.dit button{min-height:34px;height:34px;font-size:13px;padding:0 10px}
+.dadd{justify-self:start;font-size:14px}
+.demp{margin:0;font-size:14px;color:var(--mute)}
+.ctr .dnum{width:auto;min-height:28px;height:28px;min-width:34px;padding:0 7px;border-radius:7px;font-size:16px;font-weight:700;background:rgba(255,255,255,.9);border:1.5px dashed currentColor;color:inherit;cursor:pointer}
+.ctr .dnum.has{border-style:solid}.ctr .dnum.z{background:transparent;border-color:transparent;opacity:.45;font-weight:500}
+.dc.C .ctr .dnum.on{background:#d4537e;border-color:#d4537e;color:#fff}.dc.V .ctr .dnum.on{background:#ba7517;border-color:#ba7517;color:#fff}.dc.S .ctr .dnum.on{background:#7f77dd;border-color:#7f77dd;color:#fff}
+.dtab td.dc.on{box-shadow:inset 0 0 0 2px currentColor}
 @media(max-width:640px){
  .dtab{font-size:13px}.dtab col.c0{width:30%}.dtab .c4{display:none}
  .dtab th{font-size:11px;padding:6px 2px}.dtab th:first-child{padding-left:10px}.dtab .dot{display:none}
  .dtab td{padding:5px 2px}.dtab td:first-child{padding-left:10px}
  .ctr{gap:4px}.ctr button{width:24px;height:24px;min-height:24px;font-size:14px}.ctr b{min-width:14px;font-size:14px}
  .dday{gap:4px}.dday span{font-size:11px}.dday .chev{display:none}
- .dcols{grid-template-columns:minmax(0,1fr);gap:8px}
+ .dwrap{grid-template-columns:minmax(0,1fr)}
+ .dside{display:none}
+ .dside.open{display:grid;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:23;max-height:72vh;border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgb(0 0 0/.25);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .ctr .dnum{min-width:26px;height:24px;min-height:24px;font-size:14px;padding:0 5px}
+ body:has(.dside.open) #toast{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
  .dtab tfoot td{font-size:12px}
  #igTiles .igtiles{grid-template-columns:repeat(4,minmax(0,1fr))}#igTiles .igt b{font-size:12px}
 }
@@ -639,15 +651,15 @@ function render(full){
   $('#teamName').textContent=config.team||'Content hub';
   const V=R[view];
   if(full||shownView!==view){const ov=$('#view'),nv=ov.cloneNode(false);ov.replaceWith(nv);nv.innerHTML=V.shell();shownView=view;bindCommon(nv);V.bind&&V.bind(nv)}
-  const ae=document.activeElement,fa=ae&&ae.dataset&&ae.closest&&ae.closest('.dtab')?['e','dsch','dp','dm','dopen'].find(a=>ae.dataset[a]!==undefined):null,fk=fa?[fa,ae.dataset[fa],ae.value,ae.selectionStart]:null;
+  const ae=document.activeElement,fa=ae&&ae.dataset&&ae.closest&&ae.closest('.dwrap')?['e','dsch','dsel','dp','dm'].find(a=>ae.dataset[a]!==undefined):null,fk=fa?[fa,ae.dataset[fa],ae.value,ae.selectionStart]:null;
   const b=$('#body');if(b)b.innerHTML=V.body();
-  if(fk){const ne=document.querySelector(`.dtab [data-${fk[0]==='dsch'?'dsch':fk[0]}="${fk[1]}"]`);if(ne&&!ne.disabled){if(fk[0]==='e'){ne.value=fk[2];ne.focus();try{ne.setSelectionRange(fk[3],fk[3])}catch{}}else ne.focus()}}
+  if(fk){const ne=document.querySelector(`.dwrap [data-${fk[0]}="${fk[1]}"]`);if(ne&&!ne.disabled){if(fk[0]==='e'){ne.value=fk[2];ne.focus();try{ne.setSelectionRange(fk[3],fk[3])}catch{}}else ne.focus()}}
   const pn=$('#pplNav');if(pn&&view==='articles')pn.outerHTML=peopleNav();
   refreshView();
   drawNotes();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-18-draft';
+const BUILD='2026-12-18-side';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -836,7 +848,7 @@ R.instagram={
  shell(){const F=ui.ig==='feed';
   return `<p class="crumb"><i class="ti ti-brand-instagram" style="color:var(--sec-i)" aria-hidden="true"></i>Instagram</p>`+monthPicker()+`<div id="igTiles"></div>`+
   (F?`<div class="tool">${segBtns('pv',[['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div>`
-  :ui.ig==='draft'?`<div class="tool"><p class="sm mute" style="margin:0">Just for planning: these numbers aren't posts and don't show anywhere else. Click a day to name its slots, then press Schedule when one's ready.</p></div>`
+  :ui.ig==='draft'?`<div class="tool"><p class="sm mute" style="margin:0">Just for planning: these numbers aren't posts and don't show anywhere else. Click a number to add short descriptions, then press Schedule when one's ready.</p></div>`
   :ui.ig==='requests'?`<div class="tool"><input type="search" id="pq" placeholder="Search requests…" value="${esc(ui.pq)}" aria-label="Search carousel requests"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button></div>`
   :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></span></div>`)+`<div id="body"></div>`},
  bind(v){
@@ -890,26 +902,38 @@ async function savePlan(pl){
 }
 function draftBody(){
   const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),out=[];let wi=0;
+  const sel=ui.dSel&&ui.dSel[0]>=first&&ui.dSel[0]<nextM?ui.dSel:null;
   for(let w=wkStart(first);w<nextM;w=addD(w,7),wi++){
     const days=Array.from({length:7},(_,i)=>addD(w,i)).filter(d=>d>=first&&d<nextM),P=days.map(planOf);
     const tot=k=>P.reduce((s,x)=>s+(x[k]||[]).length,0),cur=t>=w&&t<addD(w,7);
     out.push(`<div class="swk dft" style="--wc:${WC[wi%4]}"><div class="swh">Week ${wi+1} <span class="sub">${pd(days[0]).getDate()}–${pd(days[days.length-1]).getDate()} ${esc(mShort(selMonth))} · planned ${PK.map(([k,n,one])=>`${tot(k)} ${(tot(k)===1?one:n).toLowerCase()}`).join(' · ')}</span>${cur?'<span class="now">This week</span>':''}</div>
-    <table class="dtab"><colgroup><col class="c0"><col><col><col><col class="c4"></colgroup><thead><tr><th>Day</th>${PK.map(([k,n])=>`<th><i class="dot ${k}"></i>${n}</th>`).join('')}<th class="c4">Total</th></tr></thead><tbody>${P.map(x=>{const d=x.date,op=ui.dOpen===d,n=PK.reduce((s,[k])=>s+(x[k]||[]).length,0);
-      let r=`<tr class="drow ${d===t?'today':''}"><td><button type="button" class="dday" data-dopen="${d}" aria-expanded="${op}"><span class="chev">${op?'▾':'▸'}</span><b>${pd(d).toLocaleDateString(undefined,{weekday:'short'})}</b><span>${pd(d).getDate()} ${esc(mShort(selMonth))}</span></button></td>${PK.map(([k,nm])=>{const c=(x[k]||[]).length;return `<td class="dc ${k}"><span class="ctr"><button type="button" data-dm="${d},${k}" aria-label="One fewer ${nm.toLowerCase()} on ${esc(d)}" ${c?'':'disabled'}>−</button><b class="${c?'':'z'}">${c}</b><button type="button" data-dp="${d},${k}" aria-label="One more ${nm.toLowerCase()} on ${esc(d)}">+</button></span></td>`}).join('')}<td class="c4 dtot">${n}</td></tr>`;
-      if(op)r+=`<tr class="ddet"><td colspan="5"><div class="dcols">${PK.map(([k,nm])=>`<div class="dcol ${k}"><h4>${nm}</h4>${(x[k]||[]).length?x[k].map((v,j)=>`<div class="dit"><span>${j+1}</span><input data-e="${d},${k},${j}" value="${esc(v)}" placeholder="Name (optional)" aria-label="${nm} ${j+1} name"><button type="button" data-dsch="${d},${k},${j}">Schedule</button></div>`).join(''):'<p class="demp">None planned. Press + to add one.</p>'}</div>`).join('')}</div></td></tr>`;
-      return r}).join('')}</tbody><tfoot><tr><td>Week total</td>${PK.map(([k])=>`<td>${tot(k)}</td>`).join('')}<td class="c4">${PK.reduce((s,[k])=>s+tot(k),0)}</td></tr></tfoot></table></div>`);
+    <table class="dtab"><colgroup><col class="c0"><col><col><col><col class="c4"></colgroup><thead><tr><th>Day</th>${PK.map(([k,n])=>`<th><i class="dot ${k}"></i>${n}</th>`).join('')}<th class="c4">Total</th></tr></thead><tbody>${P.map(x=>{const d=x.date,n=PK.reduce((s,[k])=>s+(x[k]||[]).length,0);
+      return `<tr class="drow ${d===t?'today':''}"><td><span class="dday"><b>${pd(d).toLocaleDateString(undefined,{weekday:'short'})}</b><span>${pd(d).getDate()} ${esc(mShort(selMonth))}</span></span></td>${PK.map(([k,nm])=>{const L=x[k]||[],c=L.length,on=sel&&sel[0]===d&&sel[1]===k;return `<td class="dc ${k}${on?' on':''}"><span class="ctr"><button type="button" data-dm="${d},${k}" aria-label="One fewer ${nm.toLowerCase()} on ${esc(d)}" ${c?'':'disabled'}>−</button><button type="button" class="dnum${c?'':' z'}${L.some(Boolean)?' has':''}${on?' on':''}" data-dsel="${d},${k}" aria-label="${c} ${nm.toLowerCase()} on ${esc(d)}: add descriptions" aria-pressed="${!!on}">${c}</button><button type="button" data-dp="${d},${k}" aria-label="One more ${nm.toLowerCase()} on ${esc(d)}">+</button></span></td>`}).join('')}<td class="c4 dtot">${n}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Week total</td>${PK.map(([k])=>`<td>${tot(k)}</td>`).join('')}<td class="c4">${PK.reduce((s,[k])=>s+tot(k),0)}</td></tr></tfoot></table></div>`);
   }
-  return out.join('');
+  let side;
+  if(!sel)side=`<div class="dsh"><b>Descriptions</b></div><p class="demp">Click any number in the table to write a short description for each planned post.</p>`;
+  else{const [d,k]=sel,x=planOf(d),L=x[k]||[],[,nm,one]=PK.find(p=>p[0]===k);
+    side=`<div class="dsh ${k}"><b>${esc(pd(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} · ${nm}</b><button type="button" class="dx" data-dclose aria-label="Close descriptions">✕</button></div>
+    <p class="dcount">${L.length} planned</p>
+    ${L.length?L.map((v,j)=>`<div class="dit ${k}"><span>${j+1}</span><input data-e="${d},${k},${j}" value="${esc(v)}" placeholder="Short description" aria-label="${esc(one)} ${j+1} description"><button type="button" data-dsch="${d},${k},${j}">Schedule</button></div>`).join(''):`<p class="demp">None planned for this day yet.</p>`}
+    <button type="button" class="link dadd" data-dp="${d},${k}">+ Add another ${esc(one.toLowerCase())}</button>`}
+  return `<div class="dwrap"><div class="dweeks">${out.join('')}</div><aside class="dside${sel?' open':''}" aria-label="Descriptions">${side}</aside></div>`;
 }
+const isPhone=()=>window.matchMedia('(max-width:640px)').matches;
 document.addEventListener('click',e=>{
   if(!e.target.closest('#view'))return;
-  const o=e.target.closest('[data-dopen]');if(o){ui.dOpen=ui.dOpen===o.dataset.dopen?'':o.dataset.dopen;render();return}
+  const se=e.target.closest('[data-dsel]');if(se){const v=se.dataset.dsel.split(',');ui.dSel=ui.dSel&&ui.dSel.join()===v.join()?null:v;render();if(ui.dSel&&!isPhone()){const f=document.querySelector('.dside input');f&&f.focus()}return}
+  if(e.target.closest('[data-dclose]')){const k=ui.dSel&&ui.dSel.join();ui.dSel=null;render();const b=k&&document.querySelector(`[data-dsel="${k}"]`);b&&b.focus();return}
   const pl=e.target.closest('[data-dp]'),mi=e.target.closest('[data-dm]');
-  if(pl||mi){const [d,k]=(pl||mi).dataset[pl?'dp':'dm'].split(','),x=planOf(d),L=[...(x[k]||[])];if(pl)L.push('');else L.pop();savePlan({...x,[k]:L});return}
+  if(pl||mi){const [d,k]=(pl||mi).dataset[pl?'dp':'dm'].split(','),x=planOf(d),L=[...(x[k]||[])];if(pl)L.push('');else L.pop();
+    if(pl&&(!isPhone()||e.target.closest('.dside')))ui.dSel=[d,k];
+    savePlan({...x,[k]:L});
+    if(pl&&e.target.closest('.dside')){const ins=document.querySelectorAll('.dside input');ins.length&&ins[ins.length-1].focus()}
+    return}
   const sc=e.target.closest('[data-dsch]');if(sc){const [d,k,j]=sc.dataset.dsch.split(','),x=planOf(d),name=(x[k]||[])[+j]||'',f=PK.find(p=>p[0]===k)[2];
     edit(null,{id:uid(),kind:'post',format:f,status:'Drafting',date:d,title:name,_fromPlan:{date:d,k,j:+j,name}},name?'f_time':'f_title')}
 });
-document.addEventListener('change',e=>{const t=e.target.dataset&&e.target.dataset.e;if(!t||!e.target.closest('.dtab'))return;const [d,k,j]=t.split(','),x=planOf(d),L=[...(x[k]||[])];if(+j>=L.length)return;L[+j]=e.target.value.trim();setTimeout(()=>savePlan({...planOf(d),[k]:Object.assign([...(planOf(d)[k]||[])],{[+j]:e.target.value.trim()})}),0)});
+document.addEventListener('change',e=>{const t=e.target.dataset&&e.target.dataset.e;if(!t||!e.target.closest('.dwrap'))return;const [d,k,j]=t.split(','),v=e.target.value.trim();setTimeout(()=>{const x=planOf(d),L=[...(x[k]||[])];if(+j>=L.length)return;L[+j]=v;savePlan({...x,[k]:L})},0)});
 function usePlanSlot(fp){const x=planOf(fp.date),L=[...(x[fp.k]||[])];let i=L[fp.j]===fp.name?fp.j:L.indexOf(fp.name);if(i<0)return;L.splice(i,1);savePlan({...x,[fp.k]:L})}
 
 function storiesBody(sto){
