@@ -209,7 +209,7 @@ select.st[data-st="Drafting"]{border-color:var(--s1);background-color:var(--s1b)
  .tla{opacity:1;justify-content:flex-start}
 }
 .newb{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600}.newb.car{background:#d4537e;border-color:#d4537e}.newb.vid{background:#ba7517;border-color:#ba7517}.newb.sto{background:#7f77dd;border-color:#7f77dd}
-.tyb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff}.tyb.car{background:#d4537e}.tyb.vid{background:#ba7517}
+.tyb{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff}.tyb.car{background:#d4537e}.tyb.vid{background:#ba7517}.tyb.sto{background:#7f77dd}
 .tag.am{background:#faeeda;color:#633806;border:1px solid #fac775}
 .slegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:0 0 10px;align-items:center}.slegend span{display:inline-flex;align-items:center;gap:6px}
 .swk{border:1px solid color-mix(in srgb,var(--wc) 30%,var(--line));border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--card)}
@@ -473,7 +473,7 @@ const DAY=86400000;
 let items=new Map(), config={cats:DEF_CATS.slice(),people:DEF_PEOPLE.slice(),drafters:DEF_DRAFTERS.slice(),team:'Content hub',pw:''};
 let mode='wait', me='';
 let view='overview';
-const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',ig:'feed',ffmt:'All',pst:'All',pview:'tl',plat:'All',pslug:'',ast:'All',more:new Set(),fold:new Map(),guide:null};
+const ui={aq:'',acat:'',aview:'list',pq:'',pfmt:'All',ig:'feed',ffmt:'All',pst:'All',pview:'tl',sview:'tl',plat:'All',pslug:'',ast:'All',more:new Set(),fold:new Map(),guide:null};
 
 /* dates */
 const pad=n=>String(n).padStart(2,'0');
@@ -721,7 +721,7 @@ function render(full){
   drawNotes();
 }
 /* keep open tabs on the newest version of the site */
-const BUILD='2026-12-18-timeline';
+const BUILD='2026-12-18-month';
 if(location.protocol.startsWith('http'))setInterval(async()=>{try{if(document.hidden)return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('#dlg').open&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}catch{}},120000);
 const foldOpen=(k,def)=>ui.fold.has(k)?ui.fold.get(k):def;
 
@@ -894,7 +894,7 @@ R.articles={
   if(!scope().length)return emptyState();
   const cp=curPerson(),mine=a=>cp===null||(a.requestedBy||'')===cp;
   if(ui.aview==='cal')return calHtml('article',mine);
-  const base=arts().filter(a=>mine(a)&&(!ui.acat||a.category===ui.acat)&&fuzzy(ui.aq,hayOf(a)));
+  const base=arts().filter(a=>mine(a)&&inSel(a.publishDate)&&(!ui.acat||a.category===ui.acat)&&fuzzy(ui.aq,hayOf(a)));
   const chips=stageChips(base,ui.ast,'ast',A_ST);
   const L=ui.ast==='All'?base:base.filter(a=>stOf(a)===ui.ast);
   if(!L.length)return chips+'<p class="none">No articles match. Try another stage or search, or add a new article.</p>';
@@ -912,9 +912,9 @@ R.instagram={
   (F?`<div class="tool">${segBtns('pv',[['tl','Timeline'],['list','Sheet'],['cal','Calendar']],ui.pview)}${segBtns('ff',[['All','All'],['Carousel','Carousels'],['Video','Videos']],ui.ffmt)}<input type="search" id="pq" placeholder="Search the feed…" value="${esc(ui.pq)}" aria-label="Search the feed"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb car" data-new="post" data-fmt="Carousel" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New carousel</button><button class="newb vid" data-new="post" data-fmt="Video" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New video</button></span><button class="mfilt" type="button"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i> Filters</button></div>`
   :ui.ig==='draft'?`<div class="tool"><p class="sm mute" style="margin:0">Just for planning: these numbers aren't posts and don't show anywhere else. Click a number to add short descriptions, then press Schedule when one's ready.</p></div>`
   :ui.ig==='requests'?`<div class="tool"><input type="search" id="pq" placeholder="Search requests…" value="${esc(ui.pq)}" aria-label="Search carousel requests"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button></div>`
-  :`<div class="tool"><input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></span></div>`)+`<div id="body"></div>`},
+  :`<div class="tool">${segBtns('sv',[['tl','Timeline'],['grid','Week grid']],ui.sview)}<input type="search" id="pq" placeholder="Search stories…" value="${esc(ui.pq)}" aria-label="Search stories"><span class="grow"></span><button class="link" id="pcopy" type="button">Copy as table</button><span class="adds"><button class="newb sto" data-new="post" data-fmt="Story" type="button"><i class="ti ti-plus" aria-hidden="true"></i> New story</button></span></div>`)+`<div id="body"></div>`},
  bind(v){
-  bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'ff',x=>ui.ffmt=x);
+  bindSeg(v,'pv',x=>ui.pview=x);bindSeg(v,'ff',x=>ui.ffmt=x);bindSeg(v,'sv',x=>ui.sview=x);
   v.addEventListener('click',e=>{const t=e.target.closest('[data-ig]');if(t&&t.dataset.ig!==ui.ig){ui.ig=t.dataset.ig;render(true)}});
   if(!$('#pq'))return;
   $('#pq').addEventListener('input',e=>{ui.pq=e.target.value;render()});
@@ -935,25 +935,26 @@ R.instagram={
  }
 };
 const isFeed=p=>p.format!=='Story';
+const inSel=d=>!d||d.slice(0,7)===selMonth;
 const isReq=p=>p.kind==='post'&&p.format==='Carousel'&&!!p.articleId&&!p.date;
 const artAdded=p=>{const a=p.articleId&&items.get(p.articleId);return a&&a.addedAt||p.addedAt||0};
-function feedTimeline(L,q){
+function feedTimeline(L,q,story){
   const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),by=new Map();
   L.forEach(p=>{if(p.date)(by.get(p.date)||by.set(p.date,[]).get(p.date)).push(p)});
   const srt=(a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.addedAt||0)-(b.addedAt||0);
   const tm=p=>{if(!p.time)return 'No time';const [h,m]=p.time.split(':').map(Number);return `${(h%12)||12}:${String(m||0).padStart(2,'0')} ${h<12?'am':'pm'}`};
-  const row=(p,showDate)=>{const V=p.format==='Video',u=p.urgent&&p.status!=='Published';return `<div class="tlr${u?' urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0" role="button">
-    <span class="tlt">${showDate&&p.date?`<b>${esc(dShort(p.date))}</b> `:''}${esc(tm(p))}</span><span class="tyb ${V?'vid':'car'}"><i class="ti ti-${V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${V?'Video':'Carousel'}</span>
-    <span class="tln">${u?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}<small>${esc([okCat(p.category),V?p.editedBy:p.createdBy].filter(Boolean).join(' · '))}</small></span>
-    <span class="tls">${stSel(p)}</span><span class="tll">${links(p)||'<span class="mute">No links</span>'}</span></div>`};
+  const row=(p,showDate)=>{const V=p.format==='Video',ST=p.format==='Story',u=p.urgent&&p.status!=='Published';return `<div class="tlr${u?' urg':''}" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" tabindex="0" role="button">
+    <span class="tlt">${showDate&&p.date?`<b>${esc(dShort(p.date))}</b> `:''}${esc(tm(p))}</span><span class="tyb ${ST?'sto':V?'vid':'car'}"><i class="ti ti-${ST?'device-mobile':V?'video':'carousel-horizontal'}" aria-hidden="true"></i>${ST?'Story':V?'Video':'Carousel'}</span>
+    <span class="tln">${u?'<span class="ub">Urgent</span>':''}${hl(p.title||'Untitled',q)}${V&&p.videoType?`<span class="tag am">${esc(p.videoType)}</span>`:''}${p.articleId?'<span class="tag gr">From article</span>':''}<small>${esc(ST?(p.storyType||''):[okCat(p.category),V?p.editedBy:p.createdBy].filter(Boolean).join(' · '))}</small></span>
+    <span class="tls">${stSel(p)}</span><span class="tll">${links(p)||(ST?'':'<span class="mute">No links</span>')}</span></div>`};
   const out=[];let wi=0;
   const early=L.filter(p=>p.date&&p.date<first).sort((a,b)=>a.date.localeCompare(b.date)||srt(a,b));
   if(early.length)out.push(`<div class="swk tlw" style="--wc:#878787"><div class="swh">From earlier months, not published yet <span class="sub">· ${early.length}</span></div><div class="tlx">${early.map(p=>row(p,true)).join('')}</div></div>`);
   for(let w=wkStart(first);w<nextM;w=addD(w,7),wi++){
     const days=Array.from({length:7},(_,i)=>addD(w,i)).filter(d=>d>=first&&d<nextM),cur=t>=w&&t<addD(w,7);
-    const W=days.flatMap(d=>by.get(d)||[]),nC=W.filter(p=>p.format!=='Video').length,nV=W.length-nC;
-    out.push(`<div class="swk tlw" style="--wc:${WC[wi%4]}"><div class="swh">Week ${wi+1} <span class="sub">${pd(days[0]).getDate()}–${pd(days[days.length-1]).getDate()} ${esc(mShort(selMonth))} · ${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'}</span>${cur?'<span class="now">This week</span>':''}</div>
-    ${days.map(d=>{const E=(by.get(d)||[]).sort(srt);return `<div class="tld${E.length?'':' tl0'}${d===t?' today':''}"><div class="tldn">${pd(d).toLocaleDateString(undefined,{weekday:'short'})}<small>${pd(d).getDate()} ${esc(mShort(selMonth))}</small></div><div class="tlx">${E.length?E.map(p=>row(p,false)).join(''):`<span class="tle">Nothing scheduled</span><span class="tla"><button type="button" class="link" data-new="post" data-fmt="Carousel" data-date="${d}">+ Carousel</button><button type="button" class="link" data-new="post" data-fmt="Video" data-date="${d}">+ Video</button></span>`}</div></div>`}).join('')}</div>`);
+    const W=days.flatMap(d=>by.get(d)||[]),nC=W.filter(p=>p.format!=='Video').length,nV=W.length-nC,cnt=story?`${W.length} stor${W.length===1?'y':'ies'}`:`${nC} carousel${nC===1?'':'s'} · ${nV} video${nV===1?'':'s'}`;
+    out.push(`<div class="swk tlw" style="--wc:${WC[wi%4]}"><div class="swh">Week ${wi+1} <span class="sub">${pd(days[0]).getDate()}–${pd(days[days.length-1]).getDate()} ${esc(mShort(selMonth))} · ${cnt}</span>${cur?'<span class="now">This week</span>':''}</div>
+    ${days.map(d=>{const E=(by.get(d)||[]).sort(srt);return `<div class="tld${E.length?'':' tl0'}${d===t?' today':''}"><div class="tldn">${pd(d).toLocaleDateString(undefined,{weekday:'short'})}<small>${pd(d).getDate()} ${esc(mShort(selMonth))}</small></div><div class="tlx">${E.length?E.map(p=>row(p,false)).join(''):`<span class="tle">Nothing scheduled</span><span class="tla">${story?`<button type="button" class="link" data-new="post" data-fmt="Story" data-date="${d}">+ Story</button>`:`<button type="button" class="link" data-new="post" data-fmt="Carousel" data-date="${d}">+ Carousel</button><button type="button" class="link" data-new="post" data-fmt="Video" data-date="${d}">+ Video</button>`}</span>`}</div></div>`}).join('')}</div>`);
   }
   const later=L.filter(p=>p.date&&p.date>=nextM).sort((a,b)=>a.date.localeCompare(b.date)||srt(a,b));
   if(later.length)out.push(`<div class="swk tlw" style="--wc:#878787"><div class="swh">Later months <span class="sub">· ${later.length}</span></div><div class="tlx">${later.map(p=>row(p,true)).join('')}</div></div>`);
@@ -963,7 +964,7 @@ function feedTimeline(L,q){
 }
 function feedBody(feed){
   if(ui.pview==='cal')return calHtml('post');
-  const q=ui.pq,base=feed.filter(p=>(ui.ffmt==='All'||(ui.ffmt==='Video'?p.format==='Video':p.format!=='Video'))&&fuzzy(q,hayOf(p)));
+  const q=ui.pq,base=feed.filter(p=>inSel(p.date)&&(ui.ffmt==='All'||(ui.ffmt==='Video'?p.format==='Video':p.format!=='Video'))&&fuzzy(q,hayOf(p)));
   const chips=stageChips(base,ui.pst,'pst',P_ST);
   const L=ui.pst==='All'?base:base.filter(p=>stOf(p)===ui.pst);
   const rest=L;
@@ -1024,7 +1025,8 @@ document.addEventListener('change',e=>{const t=e.target.dataset&&e.target.datase
 function usePlanSlot(fp){const x=planOf(fp.date),L=[...(x[fp.k]||[])];let i=L[fp.j]===fp.name?fp.j:L.indexOf(fp.name);if(i<0)return;L.splice(i,1);savePlan({...x,[fp.k]:L})}
 
 function storiesBody(sto){
-  const q=ui.pq,L=sto.filter(p=>fuzzy(q,hayOf(p)));
+  const q=ui.pq,L=sto.filter(p=>inSel(p.date)&&fuzzy(q,hayOf(p)));
+  if(ui.sview!=='grid')return feedTimeline(L,q,true);
   const first=selMonth+'-01',nextM=addM(selMonth,1)+'-01',t=today(),by=new Map();
   L.forEach(p=>{if(p.date)(by.get(p.date)||by.set(p.date,[]).get(p.date)).push(p)});
   const chip=p=>`<button type="button" class="sc" data-st="${esc(stOf(p))}" data-view="${esc(p.id)}" title="${esc((p.time?p.time+' · ':'')+(p.title||'')+' · '+stOf(p))}">${p.urgent&&p.status!=='Published'?'<span class="ub">!</span>':''}${p.time?`<span class="tm">${esc(p.time)}</span>`:''}<span class="nm">${hl(p.title||'Untitled',q)}</span>${p.storyType?`<span class="ty">${esc(p.storyType)}</span>`:''}</button>`;
@@ -1035,9 +1037,9 @@ function storiesBody(sto){
     out.push(`<div class="swk" style="--wc:${WC[wi%4]}"><div class="swh">Week ${wi+1} <span class="sub">${pd(from).getDate()}–${pd(addD(to,-1)).getDate()} ${esc(mShort(selMonth))} · ${n} stor${n===1?'y':'ies'}</span>${cur?'<span class="now">This week</span>':''}</div><div class="sgrid">${days.map(d=>{const out2=d<first||d>=nextM,E=(by.get(d)||[]).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.addedAt||0)-(b.addedAt||0));
       return `<div class="sday ${out2?'out':''} ${d===t?'today':''}" data-day="${d}" data-kind="post" data-fmt="Story"><span class="dn">${pd(d).toLocaleDateString(undefined,{weekday:'short'})} <b>${pd(d).getDate()}</b></span>${E.map(chip).join('')}<span class="addh" aria-hidden="true">+ Add</span></div>`}).join('')}</div></div>`);
   }
-  const nod=L.filter(p=>!p.date||p.date<first&&p.status!=='Published'||p.date>=nextM).sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
+  const nod=L.filter(p=>!p.date).sort((a,b)=>(a.addedAt||0)-(b.addedAt||0));
   const legend=`<div class="slegend">${P_ST.map(s=>`<span><i class="sdot" data-st="${esc(s)}"></i>${esc(s)}</span>`).join('')}<span class="mute">· click a day to add a story on it</span></div>`;
-  return legend+out.join('')+(nod.length?`<div class="swk" style="--wc:#878787"><div class="swh">No date yet, or another month <span class="sub">· ${nod.length}</span></div><div class="snod">${nod.map(p=>`${p.date?`<span class="mute sm">${esc(dShort(p.date))}</span>`:''}${chip(p)}`).join('')}</div></div>`:'');
+  return legend+out.join('')+(nod.length?`<div class="swk" style="--wc:#878787"><div class="swh">No date yet <span class="sub">· ${nod.length}</span></div><div class="snod">${nod.map(p=>`${p.date?`<span class="mute sm">${esc(dShort(p.date))}</span>`:''}${chip(p)}`).join('')}</div></div>`:'');
 }
 
 R.analytics={
